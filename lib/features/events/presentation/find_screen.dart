@@ -10,7 +10,6 @@ import '../../../core/widgets/category_badge.dart';
 import '../../../core/widgets/reliability_badge.dart';
 import '../../auth/domain/app_user_profile.dart';
 import '../../auth/presentation/auth_controller.dart';
-import '../data/mock_seed_data.dart';
 import '../domain/event_entity.dart';
 import 'events_controller.dart';
 import 'widgets/event_card.dart';
@@ -212,9 +211,12 @@ class _FindScreenState extends ConsumerState<FindScreen> {
   }
 
   Widget _buildPlayerFinder(BuildContext context, AppUserProfile? me) {
-    final store = DemoBackendStore.instance;
-    final players = store.profiles.values
-        .where((p) => p.id != me?.id)
+    final allProfiles =
+        ref.watch(allProfilesProvider).value ?? const <AppUserProfile>[];
+    final blockedIds =
+        ref.watch(blockedUsersProvider).value ?? const <String>{};
+    final players = allProfiles
+        .where((p) => p.id != me?.id && !blockedIds.contains(p.id))
         .where((p) {
           if (_positionFilter == 'Tümü') return true;
           return p.preferredPositions.values.any(
@@ -247,6 +249,16 @@ class _FindScreenState extends ConsumerState<FindScreen> {
           ),
         ),
         const SizedBox(height: 14),
+        if (players.isEmpty)
+          const Padding(
+            padding: EdgeInsets.symmetric(vertical: 36),
+            child: Center(
+              child: Text(
+                'Henüz bu mevkide kayıtlı başka oyuncu bulunmuyor.',
+                style: TextStyle(color: AppColors.textSecondary),
+              ),
+            ),
+          ),
         for (final p in players)
           Card(
             margin: const EdgeInsets.only(bottom: 10),
@@ -319,19 +331,33 @@ class _FindScreenState extends ConsumerState<FindScreen> {
   }
 
   Widget _buildClubsTab(BuildContext context, AppUserProfile? me) {
-    final store = DemoBackendStore.instance;
+    final clubs = ref.watch(clubsProvider).value ?? const [];
     return ListView(
       padding: const EdgeInsets.fromLTRB(16, 12, 16, 104),
       children: [
         FilledButton.icon(
-          onPressed: me == null
-              ? null
-              : () => _showCreateClubDialog(context, me),
+          onPressed: () {
+            if (me == null) {
+              context.push('/login');
+              return;
+            }
+            _showCreateClubDialog(context, me);
+          },
           icon: const Icon(Icons.group_add_rounded),
           label: const Text('Yeni Kulüp / Sabit Grup Kur'),
         ),
         const SizedBox(height: 12),
-        for (final club in store.clubs)
+        if (clubs.isEmpty)
+          const Padding(
+            padding: EdgeInsets.symmetric(vertical: 32),
+            child: Center(
+              child: Text(
+                'Henüz kulüp yok. İlk sabit grubu sen oluştur!',
+                style: TextStyle(color: AppColors.textSecondary),
+              ),
+            ),
+          ),
+        for (final club in clubs)
           Card(
             margin: const EdgeInsets.only(bottom: 12),
             child: Padding(
@@ -373,16 +399,20 @@ class _FindScreenState extends ConsumerState<FindScreen> {
                   Align(
                     alignment: Alignment.centerRight,
                     child: FilledButton.tonal(
-                      onPressed: me == null
-                          ? null
-                          : () {
-                              setState(() {
-                                store.toggleClubMembership(
-                                  clubId: club.id,
-                                  userId: me.id,
-                                );
-                              });
-                            },
+                      onPressed: () async {
+                        if (me == null) {
+                          context.push('/login');
+                          return;
+                        }
+                        await ref
+                            .read(eventsRepositoryProvider)
+                            .toggleClubMembership(
+                              clubId: club.id,
+                              userId: me.id,
+                              currentlyMember: club.isMember(me.id),
+                            );
+                        ref.invalidate(clubsProvider);
+                      },
                       child: Text(
                         club.isMember(me?.id) ? 'Üyesin ✓' : 'Kulübe Katıl',
                       ),
@@ -434,17 +464,16 @@ class _FindScreenState extends ConsumerState<FindScreen> {
               child: const Text('İptal'),
             ),
             FilledButton(
-              onPressed: () {
+              onPressed: () async {
                 if (ctrl.text.trim().isEmpty) return;
                 Navigator.of(ctx).pop();
-                setState(() {
-                  DemoBackendStore.instance.createClub(
-                    ownerId: me.id,
-                    name: ctrl.text,
-                    category: cat,
-                    district: me.district ?? 'Kadıköy',
-                  );
-                });
+                await ref.read(eventsRepositoryProvider).createClub(
+                      ownerId: me.id,
+                      name: ctrl.text,
+                      category: cat,
+                      district: me.district ?? 'Kadıköy',
+                    );
+                ref.invalidate(clubsProvider);
               },
               child: const Text('Oluştur'),
             ),
@@ -455,8 +484,9 @@ class _FindScreenState extends ConsumerState<FindScreen> {
   }
 
   Widget _buildLeaderboardTab(BuildContext context, AppUserProfile? me) {
-    final ranked = DemoBackendStore.instance.profiles.values.toList()
-      ..sort((a, b) => b.eloRating.compareTo(a.eloRating));
+    final ranked = List<AppUserProfile>.from(
+      ref.watch(allProfilesProvider).value ?? const <AppUserProfile>[],
+    )..sort((a, b) => b.eloRating.compareTo(a.eloRating));
 
     return ListView.builder(
       padding: const EdgeInsets.fromLTRB(16, 12, 16, 104),

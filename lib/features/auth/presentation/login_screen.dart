@@ -20,8 +20,12 @@ class _LoginScreenState extends ConsumerState<LoginScreen> {
   bool _acceptedKvkk = false;
   final _formKey = GlobalKey<FormState>();
   final _nameCtrl = TextEditingController();
-  final _emailCtrl = TextEditingController(text: 'mert@toplanoyna.app');
-  final _passwordCtrl = TextEditingController(text: '123456');
+  late final TextEditingController _emailCtrl = TextEditingController(
+    text: SupabaseService.isLive ? '' : 'mert@toplanoyna.app',
+  );
+  late final TextEditingController _passwordCtrl = TextEditingController(
+    text: SupabaseService.isLive ? '' : '123456',
+  );
 
   @override
   void dispose() {

@@ -82,9 +82,21 @@ class AuthRepository {
     if (user == null) {
       throw Exception('Kayıt oluşturulamadı.');
     }
+    if (res.session == null) {
+      throw Exception(
+        'Kayıt oluşturuldu! E-posta kutunuza gelen doğrulama bağlantısına tıkladıktan sonra Giriş Yap sekmesinden giriş yapabilirsiniz.',
+      );
+    }
 
     final profile = await getCurrentProfile();
-    return profile!;
+    if (profile != null) return profile;
+    return AppUserProfile(
+      id: user.id,
+      fullName: fullName.trim(),
+      email: user.email,
+      onboardingCompleted: false,
+      createdAt: DateTime.now(),
+    );
   }
 
   Future<AppUserProfile?> signInWithOAuthProvider(OAuthProvider provider) async {

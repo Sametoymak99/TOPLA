@@ -1,10 +1,12 @@
 import 'dart:typed_data';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import '../../../core/constants/category_config.dart';
+import '../../auth/domain/app_user_profile.dart';
 import '../../auth/presentation/auth_controller.dart';
 import '../../chat/data/chat_repository.dart';
 import '../../chat/domain/event_message.dart';
 import '../data/events_repository.dart';
+import '../domain/club_entity.dart';
 import '../domain/event_entity.dart';
 import '../domain/participant_entity.dart';
 
@@ -174,6 +176,7 @@ class EventsController extends AsyncNotifier<List<EventEntity>> {
           preferredSide: preferredSide,
         );
     ref.invalidate(eventParticipantsProvider(event.id));
+    ref.invalidate(myJoinedEventIdsProvider);
     await reload();
   }
 
@@ -185,6 +188,7 @@ class EventsController extends AsyncNotifier<List<EventEntity>> {
           userId: user.id,
         );
     ref.invalidate(eventParticipantsProvider(eventId));
+    ref.invalidate(myJoinedEventIdsProvider);
     await reload();
   }
 
@@ -447,4 +451,18 @@ final eventParticipantsProvider =
 final eventMessagesStreamProvider =
     StreamProvider.family<List<EventMessage>, String>((ref, eventId) {
   return ref.read(chatRepositoryProvider).watchMessages(eventId);
+});
+
+final allProfilesProvider = FutureProvider<List<AppUserProfile>>((ref) async {
+  return ref.read(eventsRepositoryProvider).fetchAllProfiles();
+});
+
+final clubsProvider = FutureProvider<List<ClubEntity>>((ref) async {
+  return ref.read(eventsRepositoryProvider).fetchClubs();
+});
+
+final myJoinedEventIdsProvider = FutureProvider<Set<String>>((ref) async {
+  final user = ref.watch(authControllerProvider).value;
+  if (user == null) return const <String>{};
+  return ref.read(eventsRepositoryProvider).fetchMyJoinedEventIds(user.id);
 });

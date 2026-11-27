@@ -692,11 +692,17 @@ CREATE POLICY clubs_read_all ON public.clubs FOR SELECT USING (NOT is_private OR
 DROP POLICY IF EXISTS clubs_insert_owner ON public.clubs;
 CREATE POLICY clubs_insert_owner ON public.clubs FOR INSERT WITH CHECK (owner_id = auth.uid());
 
+DROP POLICY IF EXISTS clubs_update_owner ON public.clubs;
+CREATE POLICY clubs_update_owner ON public.clubs FOR UPDATE USING (owner_id = auth.uid());
+
 DROP POLICY IF EXISTS club_members_read_all ON public.club_members;
 CREATE POLICY club_members_read_all ON public.club_members FOR SELECT USING (TRUE);
 
 DROP POLICY IF EXISTS club_members_self_join ON public.club_members;
 CREATE POLICY club_members_self_join ON public.club_members FOR INSERT WITH CHECK (user_id = auth.uid());
+
+DROP POLICY IF EXISTS club_members_self_leave ON public.club_members;
+CREATE POLICY club_members_self_leave ON public.club_members FOR DELETE USING (user_id = auth.uid());
 
 DROP POLICY IF EXISTS endorsements_read_all ON public.player_endorsements;
 CREATE POLICY endorsements_read_all ON public.player_endorsements FOR SELECT USING (TRUE);
@@ -773,3 +779,16 @@ BEGIN
 EXCEPTION
     WHEN duplicate_object THEN NULL;
 END $$;
+
+-- ============================================================================
+-- 6. ROL YETKİLERİ (ANON & AUTHENTICATED GRANTS — 42501 ÖNLEYİCİ)
+-- ============================================================================
+
+GRANT USAGE ON SCHEMA public TO anon, authenticated;
+GRANT SELECT ON public.profiles, public.events, public.event_participants, public.clubs, public.club_members, public.player_endorsements TO anon;
+GRANT SELECT, INSERT, UPDATE, DELETE ON ALL TABLES IN SCHEMA public TO authenticated;
+GRANT USAGE, SELECT ON ALL SEQUENCES IN SCHEMA public TO anon, authenticated;
+GRANT EXECUTE ON ALL FUNCTIONS IN SCHEMA public TO anon, authenticated;
+ALTER DEFAULT PRIVILEGES IN SCHEMA public GRANT SELECT ON TABLES TO anon;
+ALTER DEFAULT PRIVILEGES IN SCHEMA public GRANT SELECT, INSERT, UPDATE, DELETE ON TABLES TO authenticated;
+

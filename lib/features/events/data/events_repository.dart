@@ -1,6 +1,8 @@
 import 'dart:typed_data';
 import '../../../core/constants/category_config.dart';
 import '../../../core/services/supabase_service.dart';
+import '../../auth/domain/app_user_profile.dart';
+import '../domain/club_entity.dart';
 import '../domain/event_entity.dart';
 import '../domain/participant_entity.dart';
 import 'mock_seed_data.dart';
@@ -35,11 +37,13 @@ class EventsRepository {
       return null;
     }
 
-    final row = await SupabaseService.client
+    final isShortInviteCode = !eventId.contains('-') && eventId.length <= 10;
+    final query = SupabaseService.client
         .from('events')
-        .select('*, profiles!events_host_id_fkey(full_name, username, reliability_score)')
-        .eq('id', eventId)
-        .maybeSingle();
+        .select('*, profiles!events_host_id_fkey(full_name, username, reliability_score)');
+    final row = isShortInviteCode
+        ? await query.eq('invite_code', eventId.toUpperCase()).maybeSingle()
+        : await query.eq('id', eventId).maybeSingle();
 
     if (row == null) return null;
     return EventEntity.fromSupabaseJson(Map<String, dynamic>.from(row));
@@ -477,5 +481,126 @@ class EventsRepository {
       if (details != null && details.trim().isNotEmpty)
         'details': details.trim(),
     });
+  }
+
+  Future<List<AppUserProfile>> fetchAllProfiles() async {
+    if (!SupabaseService.isLive) {
+      return _demo.profiles.values.toList();
+    }
+    final rows = await SupabaseService.client
+        .from('profiles')
+        .select()
+        .order('elo_rating', ascending: false)
+        .limit(100);
+    return (rows as List)
+        .map((r) => AppUserProfile.fromJson(Map<String, dynamic>.from(r as Map)))
+        .toList();
+  }
+
+  Future<Set<String>> fetchMyJoinedEventIds(String userId) async {
+    if (!SupabaseService.isLive) {
+      final out = <String>{};
+      _demo.participantsByEvent.forEach((evId, list) {
+        if (list.any(
+          (p) => p.userId == userId && p.joinStatus != JoinStatus.cancelled,
+        )) {
+          out.add(evId);
+        }
+      });
+      return out;
+    }
+    final rows = await SupabaseService.client
+        .from('event_participants')
+        .select('event_id')
+        .eq('user_id', userId)
+        .neq('join_status', 'CANCELLED');
+    return (rows as List)
+        .map((r) => (r as Map)['event_id'].toString())
+        .toSet();
+  }
+
+  Future<List<ClubEntity>> fetchClubs() async {
+    if (!SupabaseService.isLive) {
+      return List<ClubEntity>.from(_demo.clubs);
+    }
+    final rows = await SupabaseService.client
+        .from('clubs')
+        .select('*, club_members(user_id)')
+        .order('created_at', ascending: false);
+    return (rows as List).map((raw) {
+      final m = Map<String, dynamic>.from(raw as Map);
+      final membersRaw = m['club_members'];
+      final memberIds = membersRaw is List
+          ? membersRaw
+              .map((x) => (x as Map)['user_id'].toString())
+              .toList()
+          : <String>[];
+      return ClubEntity(
+        id: m['id'].toString(),
+        ownerId: m['owner_id'].toString(),
+        name: (m['name'] as String?) ?? 'Kulüp',
+        description:
+            (m['description'] as String?) ?? 'Sabit etkinlik topluluğu',
+        category: EventCategory.fromDb((m['category'] as String?) ?? 'social'),
+        district: (m['district'] as String?) ?? 'İstanbul',
+        memberIds: memberIds,
+      );
+    }).toList();
+  }
+
+  Future<void> createClub({
+    required String ownerId,
+    required String name,
+    required EventCategory category,
+    required String district,
+  }) async {
+    if (!SupabaseService.isLive) {
+      _demo.createClub(
+        ownerId: ownerId,
+        name: name,
+        category: category,
+        district: district,
+      );
+      return;
+    }
+    final inserted = await SupabaseService.client
+        .from('clubs')
+        .insert({
+          'owner_id': ownerId,
+          'name': name.trim(),
+          'description': 'Haftalık sabit ${category.label.toLowerCase()} grubu.',
+          'category': category.dbValue,
+          'district': district,
+        })
+        .select('id')
+        .single();
+    await SupabaseService.client.from('club_members').insert({
+      'club_id': inserted['id'],
+      'user_id': ownerId,
+      'role': 'OWNER',
+    });
+  }
+
+  Future<void> toggleClubMembership({
+    required String clubId,
+    required String userId,
+    required bool currentlyMember,
+  }) async {
+    if (!SupabaseService.isLive) {
+      _demo.toggleClubMembership(clubId: clubId, userId: userId);
+      return;
+    }
+    if (currentlyMember) {
+      await SupabaseService.client
+          .from('club_members')
+          .delete()
+          .eq('club_id', clubId)
+          .eq('user_id', userId);
+    } else {
+      await SupabaseService.client.from('club_members').insert({
+        'club_id': clubId,
+        'user_id': userId,
+      });
+    }
   }
 }

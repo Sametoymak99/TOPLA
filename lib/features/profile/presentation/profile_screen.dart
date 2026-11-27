@@ -430,6 +430,8 @@ class ProfileScreen extends ConsumerWidget {
     WidgetRef ref,
     Set<String> blockedIds,
   ) {
+    final liveProfiles = ref.read(allProfilesProvider).value ?? const [];
+    final liveNameMap = {for (final p in liveProfiles) p.id: p.fullName};
     showDialog<void>(
       context: context,
       builder: (ctx) => AlertDialog(
@@ -440,7 +442,9 @@ class ProfileScreen extends ConsumerWidget {
                 mainAxisSize: MainAxisSize.min,
                 children: blockedIds.map((uid) {
                   final name =
-                      DemoBackendStore.instance.profiles[uid]?.fullName ?? uid;
+                      liveNameMap[uid] ??
+                      DemoBackendStore.instance.profiles[uid]?.fullName ??
+                      uid;
                   return ListTile(
                     contentPadding: EdgeInsets.zero,
                     title: Text(name),

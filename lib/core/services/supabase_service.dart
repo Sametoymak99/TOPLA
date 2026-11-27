@@ -4,8 +4,21 @@ import 'package:supabase_flutter/supabase_flutter.dart';
 class SupabaseService {
   SupabaseService._();
 
-  static const String _supabaseUrl = String.fromEnvironment('SUPABASE_URL');
-  static const String _supabaseAnonKey = String.fromEnvironment('SUPABASE_ANON_KEY');
+  static const String _defaultSupabaseUrl =
+      'https://fasslrdqvdostpbjxwml.supabase.co';
+  static const String _defaultSupabaseAnonKey =
+      'sb_publishable_JZWGxTRwVPr94SiRxeTXag_Ua9x3Has';
+
+  static const String _envSupabaseUrl = String.fromEnvironment('SUPABASE_URL');
+  static const String _envSupabaseAnonKey = String.fromEnvironment(
+    'SUPABASE_ANON_KEY',
+  );
+
+  static String get _supabaseUrl =>
+      _envSupabaseUrl.isNotEmpty ? _envSupabaseUrl : _defaultSupabaseUrl;
+  static String get _supabaseAnonKey => _envSupabaseAnonKey.isNotEmpty
+      ? _envSupabaseAnonKey
+      : _defaultSupabaseAnonKey;
 
   static bool _isInitialized = false;
 

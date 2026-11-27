@@ -33,8 +33,8 @@ jobs:
 
       - name: Build release Flutter Web bundle
         env:
-          SUPABASE_URL: ${{ secrets.SUPABASE_URL || vars.SUPABASE_URL }}
-          SUPABASE_ANON_KEY: ${{ secrets.SUPABASE_ANON_KEY || vars.SUPABASE_ANON_KEY }}
+          SUPABASE_URL: ${{ secrets.SUPABASE_URL || vars.SUPABASE_URL || 'https://fasslrdqvdostpbjxwml.supabase.co' }}
+          SUPABASE_ANON_KEY: ${{ secrets.SUPABASE_ANON_KEY || vars.SUPABASE_ANON_KEY || 'sb_publishable_JZWGxTRwVPr94SiRxeTXag_Ua9x3Has' }}
         run: |
           flutter build web --release \
             --base-href "/TOPLA/" \

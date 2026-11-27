@@ -2,11 +2,7 @@ import 'package:material_ui/material_ui.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import '../../../core/constants/app_colors.dart';
-import '../../../core/services/supabase_service.dart';
 import '../../auth/presentation/auth_controller.dart';
-import '../data/mock_seed_data.dart';
-import '../domain/event_entity.dart';
-import '../domain/participant_entity.dart';
 import 'events_controller.dart';
 import 'widgets/event_card.dart';
 
@@ -20,22 +16,12 @@ class MyEventsScreen extends ConsumerStatefulWidget {
 class _MyEventsScreenState extends ConsumerState<MyEventsScreen> {
   int _segment = 0; // 0 upcoming, 1 past, 2 hosted
 
-  bool _isMyEvent(EventEntity ev, String userId) {
-    if (ev.hostId == userId) return true;
-    if (!SupabaseService.isLive) {
-      final list =
-          DemoBackendStore.instance.participantsByEvent[ev.id] ?? const [];
-      return list.any(
-        (p) => p.userId == userId && p.joinStatus != JoinStatus.cancelled,
-      );
-    }
-    return false;
-  }
-
   @override
   Widget build(BuildContext context) {
     final user = ref.watch(authControllerProvider).value;
     final eventsAsync = ref.watch(eventsControllerProvider);
+    final joinedIds =
+        ref.watch(myJoinedEventIdsProvider).value ?? const <String>{};
 
     return Scaffold(
       appBar: AppBar(title: const Text('Maçlarım')),
@@ -80,7 +66,9 @@ class _MyEventsScreenState extends ConsumerState<MyEventsScreen> {
               ),
             );
           }
-          final mine = events.where((e) => _isMyEvent(e, user.id)).toList();
+          final mine = events
+              .where((e) => e.hostId == user.id || joinedIds.contains(e.id))
+              .toList();
           final upcoming = mine.where((e) => !e.isPastStartTime).toList();
           final past = mine.where((e) => e.isPastStartTime).toList();
           final hosted = mine.where((e) => e.hostId == user.id).toList();
