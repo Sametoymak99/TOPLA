@@ -12,6 +12,8 @@
 <link rel="icon" type="image/png" href="favicon.png">
 <link rel="apple-touch-icon" href="icons/Icon-192.png">
 <link rel="manifest" href="manifest.json">
+<link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" crossorigin="">
+<script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js" crossorigin=""></script>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <style>
 :root{
@@ -547,7 +549,7 @@ const hm=d=>String(d.getHours()).padStart(2,'0')+':'+String(d.getMinutes()).padS
 function relT(e){const s=e.start.getTime(),end=s+e.dur*60000,n=now();if(n>end)return 'Tamamlandı';if(n>=s)return 'Şu an oynanıyor';const m=Math.round((s-n)/60000);if(m<60)return m+' dk sonra';const h=Math.floor(m/60);if(h<24)return h+' sa '+(m%60?(m%60)+' dk ':'')+'sonra';return Math.round(h/24)+' gün sonra';}
 const money=n=>n>0?n.toLocaleString('tr-TR')+' ₺':'Ücretsiz';
 function hav(a,b){const R=6371,r=Math.PI/180;const dLa=(b[0]-a[0])*r,dLo=(b[1]-a[1])*r;const x=Math.sin(dLa/2)**2+Math.cos(a[0]*r)*Math.cos(b[0]*r)*Math.sin(dLo/2)**2;return 2*R*Math.asin(Math.sqrt(x));}
-function myLoc(){return DISTRICTS[me().district]||DISTRICTS['Kadıköy'];}
+function myLoc(){return state.gps||DISTRICTS[me().district]||DISTRICTS['Kadıköy'];}
 function distKm(e){return e.lat==null?null:hav(myLoc(),[e.lat,e.lng]);}
 function km(e){const d=distKm(e);if(d==null)return 'Online';return d<1?Math.round(d*1000)+' m':d.toFixed(1).replace('.',',')+' km';}
 function timeAgo(t){const m=Math.round((now()-t)/60000);if(m<1)return 'şimdi';if(m<60)return m+' dk';const h=Math.round(m/60);return h<24?h+' sa':Math.round(h/24)+' g';}
@@ -606,7 +608,7 @@ function formatLabel(e){return e.meta.format||(e.cat==='board_game'?(e.meta.game
 
 /* ---------- state ---------- */
 const GUEST_USER={id:null,name:'Misafir Oyuncu',user:'misafir',district:'Kadıköy',score:100,played:0,wins:0,elo:1200,noshow:0,hosted:0,mvp:0,kudos:{},favs:[],pos:{},tags:[]};
-const state={user:null,authBusy:false,liveReady:false,blocked:[],tab:'discover',cats:[],date:'all',q:'',findMode:'events',radius:'all',mapSel:null,pfilter:'Tümü',rankCat:'all',mineTab:'upcoming',detail:null,create:null,sheet:null,chatDraft:'',guestDraft:'',showRules:false};
+const state={user:null,authBusy:false,liveReady:false,gps:null,favPlayers:(function(){try{return JSON.parse(localStorage.getItem('topla_fav_players')||'[]');}catch(_){return [];}})(),blocked:[],tab:'discover',cats:[],date:'all',q:'',findMode:'events',radius:'all',mapSel:null,pfilter:'Tümü',rankCat:'all',mineTab:'upcoming',detail:null,create:null,sheet:null,chatDraft:'',guestDraft:'',showRules:false};
 let NOTIFS=[];
 function seedNotifs(){NOTIFS=[
  {to:'u-mert',ic:'upload',text:'<b>Caner</b> Moda 7v7 için dekont yükledi.',t:now()-12*60000,read:false,ev:'ev-moda',tab:'odeme'},
@@ -697,14 +699,14 @@ function viewFind(){const mode=state.findMode;
  h+='<div class="seg"><button class="'+(mode==='events'?'on':'')+'" data-action="findmode" data-v="events">Harita</button><button class="'+(mode==='players'?'on':'')+'" data-action="findmode" data-v="players">Oyuncu</button><button class="'+(mode==='clubs'?'on':'')+'" data-action="findmode" data-v="clubs">Kulüpler</button><button class="'+(mode==='ranks'?'on':'')+'" data-action="findmode" data-v="ranks">Lig</button></div>';
  if(mode==='events'){const list=upcoming().filter(e=>matchCat(e)&&radiusOk(e)).sort((a,b)=>(distKm(a)==null?99:distKm(a))-(distKm(b)==null?99:distKm(b)));
   h+='<div class="hscroll chips" style="margin-top:14px" data-keep="rad">'+[['all','Tüm mesafeler'],['2','2 km'],['5','5 km'],['10','10 km']].map(r=>'<button class="chip '+(state.radius===r[0]?'on':'')+'" data-action="radius" data-v="'+r[0]+'">'+r[1]+'</button>').join('')+CATS.map(c=>'<button class="chip '+(state.cats.includes(c.id)?'on':'')+'" data-action="catf" data-cat="'+c.id+'">'+c.label+'</button>').join('')+'</div>';
-  h+='<div class="mapcard">'+mapSVG(list)+'<div class="maplegend"><span class="pill p-dark">'+I('pin',12,2.2)+'Pindeki sayı = boş yer</span></div></div>';
+  h+='<div class="mapcard" style="height:260px">'+(window.L?'<div id="live-map" style="width:100%;height:260px;z-index:1"></div>':mapSVG(list))+'<div class="maplegend" style="z-index:400;right:10px;justify-content:space-between;pointer-events:none"><span class="pill p-dark" style="pointer-events:auto">'+I('pin',12,2.2)+'Pindeki sayı = boş yer</span><button class="pill p-lime" style="pointer-events:auto;box-shadow:0 2px 8px rgba(0,0,0,.22)" data-action="locateme">'+I('nav',12,2.3)+(state.gps?'Konumum aktif':'Konumuma git')+'</button></div></div>';
   const sel=state.mapSel&&getEv(state.mapSel);
   if(sel)h+='<div class="mapsel">'+ecard(sel)+'</div>';
   h+='<div class="sec-h"><h2>Mesafeye göre</h2><span class="link">'+list.length+' sonuç</span></div><div class="list" style="padding-top:0">'+(list.length?list.map(ecard).join(''):'<div class="empty"><b>Bu yarıçapta etkinlik yok</b>Mesafeyi artırmayı dene.</div>')+'</div>';
- }else if(mode==='players'){const filters=['Tümü','Kaleci','Defans','Orta saha','Forvet','Basketbol','Tenis','E-Spor','Kutu oyunu'];
-  const ps=Object.values(USERS).filter(u=>!state.blocked.includes(u.id)).filter(u=>u.id!==state.user&&u.tags.length>1||(u.id!==state.user&&['u-zeynep','u-kaan'].includes(u.id))).filter(u=>state.pfilter==='Tümü'||u.tags.includes(state.pfilter)).sort((a,b)=>b.score-a.score);
-  h+='<div class="hscroll chips" style="margin-top:14px" data-keep="pf">'+filters.map(f=>'<button class="chip '+(state.pfilter===f?'on':'')+'" data-action="pfilter" data-v="'+f+'">'+f+'</button>').join('')+'</div>';
-  h+='<div class="list">'+ps.map(u=>'<div class="pcard">'+uav(u.id,50)+'<div class="info"><div class="nm">'+esc(u.name)+' '+relChip(u.score)+'</div><div class="sub">'+esc(u.district)+' · '+hav(myLoc(),DISTRICTS[u.district]||myLoc()).toFixed(1).replace('.',',')+' km · '+u.played+' etkinlik</div><div class="wrap">'+u.tags.slice(0,3).map(t=>'<span class="pill p-grey">'+esc(t)+'</span>').join('')+'<span class="pill p-green">'+I('clock',12,2.2)+esc(u.avail)+'</span></div></div><button class="btn btn-dark btn-sm" data-action="invite" data-uid="'+u.id+'">Davet et</button></div>').join('')+'</div>';
+  }else if(mode==='players'){const filters=['Tümü','★ Ekibim','Kaleci','Defans','Orta saha','Forvet','Basketbol','Tenis','E-Spor','Kutu oyunu'];
+   const ps=Object.values(USERS).filter(u=>!state.blocked.includes(u.id)).filter(u=>u.id!==state.user&&u.tags.length>1||(u.id!==state.user&&['u-zeynep','u-kaan'].includes(u.id))).filter(u=>state.pfilter==='Tümü'||(state.pfilter==='★ Ekibim'?state.favPlayers.includes(u.id):u.tags.includes(state.pfilter))).sort((a,b)=>b.score-a.score);
+   h+='<div class="hscroll chips" style="margin-top:14px" data-keep="pf">'+filters.map(f=>'<button class="chip '+(state.pfilter===f?'on':'')+'" data-action="pfilter" data-v="'+f+'">'+f+'</button>').join('')+'</div>';
+   h+='<div class="list">'+(ps.length?ps.map(u=>{const isFav=state.favPlayers.includes(u.id);return '<div class="pcard">'+uav(u.id,50)+'<div class="info"><div class="nm">'+esc(u.name)+' '+relChip(u.score)+'</div><div class="sub">'+esc(u.district)+' · '+hav(myLoc(),DISTRICTS[u.district]||myLoc()).toFixed(1).replace('.',',')+' km · '+u.played+' etkinlik</div><div class="wrap">'+u.tags.slice(0,3).map(t=>'<span class="pill p-grey">'+esc(t)+'</span>').join('')+'<span class="pill p-green">'+I('clock',12,2.2)+esc(u.avail)+'</span></div></div><div style="display:flex;flex-direction:column;gap:6px;align-items:flex-end"><button class="btn btn-dark btn-sm" data-action="invite" data-uid="'+u.id+'">Davet et</button><button class="btn '+(isFav?'btn-primary':'btn-soft')+' btn-sm" style="height:28px;font-size:11.5px;padding:0 9px" data-action="favp" data-uid="'+u.id+'">'+(isFav?'★ Ekibimde':'☆ Ekibime ekle')+'</button></div></div>';}).join(''):'<div class="empty"><b>Bu filtrede oyuncu yok</b>Farklı bir mevki veya kategori seç.</div>')+'</div>';
  }else if(mode==='clubs'){
   h+='<div class="pad" style="margin-top:14px"><button class="btn btn-dark btn-block btn-sm" data-action="newclub">'+I('plus',16,2.4)+'Yeni kulüp / sabit grup kur</button></div>';
   h+='<div class="list">'+CLUBS.map(cl=>{const c=CAT(cl.cat),inCl=cl.members.includes(state.user),evCount=EVENTS.filter(e=>e.club===cl.id).length;
@@ -904,14 +906,19 @@ const SHEETS={
  leave(){const e=getEv(state.detail.id),mp=myPart(e);return '<h3>'+(mp.join==='PENDING'?'İsteği iptal et?':'Etkinlikten ayrıl?')+'</h3><p class="lead">'+(mp.join==='CONFIRMED'?'Yerin yedek listedeki ilk kişiye geçer. Maça az kala ayrılmak kaptanı zor durumda bırakır — mümkünse sohbetten haber ver.':'İstediğin zaman tekrar katılabilirsin.')+'</p><div style="display:flex;gap:10px;margin-top:18px"><button class="btn btn-ghost" style="flex:1" data-action="close-sheet">Vazgeç</button><button class="btn btn-danger" style="flex:1" data-action="lconfirm">'+(mp.join==='PENDING'?'İptal et':'Ayrıl')+'</button></div>';},
  guest(s){const e=getEv(state.detail.id),F=formation(e);return '<h3>Misafir oyuncu ekle</h3><p class="lead">Uygulaması olmayan arkadaşını kadroya ekle. Ödemesini sen takip edersin.</p>'+(s.slot!=null&&F?'<div class="pill p-grey" style="margin-top:12px">Takım '+s.team+' · '+posL(F[s.slot][0])+'</div>':'')+'<div class="sl">İsim</div><input class="input" id="guest-in" data-bind="guest" placeholder="Örn. Kerem" value="'+esc(state.guestDraft)+'"><button class="btn btn-dark btn-block" style="margin-top:14px" data-action="gadd">'+I('userplus',18)+'Kadroya ekle</button>'+(s.slot!=null&&myPart(e)?'<button class="btn btn-ghost btn-block" style="margin-top:8px" data-action="gself">Bu yere ben geçeyim</button>':'');},
  pinfo(s){const e=getEv(state.detail.id),p=e.parts.find(x=>x.pid===s.pid);if(!p)return '';const pu=p.uid?U(p.uid):null,host=e.host===state.user;
-  return '<div class="row">'+av(p,56)+'<div><h3>'+esc(pname(p))+'</h3><div class="cap">'+esc(posL(p.pos))+' · Takım '+p.team+(pu?' · '+esc(pu.district):' · misafir')+'</div></div></div>'+(pu?'<div class="stats" style="padding:16px 0 0"><div class="stat"><b>'+pu.score+'</b><span>Güven</span></div><div class="stat"><b>'+pu.played+'</b><span>Maç</span></div><div class="stat"><b>'+pu.noshow+'</b><span>Gelmedi</span></div></div>':'<p class="lead" style="margin-top:12px">Misafir oyuncular güven puanına dahil edilmez.</p>')+(pu&&p.uid!==state.user&&state.user?'<button class="btn btn-soft btn-block btn-sm" style="margin-top:14px" data-action="blocku" data-uid="'+p.uid+'">'+I('ban',15)+(state.blocked.includes(p.uid)?'Engeli kaldır':'Kullanıcıyı engelle')+'</button>':'')+(host&&p.uid!==state.user&&!isPast(e)?'<button class="btn btn-danger btn-block" style="margin-top:8px" data-action="removep" data-pid="'+p.pid+'">Kadrodan çıkar</button>':'');},
+  return '<div class="row">'+av(p,56)+'<div><h3>'+esc(pname(p))+'</h3><div class="cap">'+esc(posL(p.pos))+' · Takım '+p.team+(pu?' · '+esc(pu.district):' · misafir')+'</div></div></div>'+(pu?'<div class="stats" style="padding:16px 0 0"><div class="stat"><b>'+pu.score+'</b><span>Güven</span></div><div class="stat"><b>'+pu.played+'</b><span>Maç</span></div><div class="stat"><b>'+pu.noshow+'</b><span>Gelmedi</span></div></div>':'<p class="lead" style="margin-top:12px">Misafir oyuncular güven puanına dahil edilmez.</p>')+(pu&&p.uid!==state.user?'<button class="btn '+(state.favPlayers.includes(p.uid)?'btn-primary':'btn-soft')+' btn-block btn-sm" style="margin-top:14px" data-action="favp" data-uid="'+p.uid+'">'+(state.favPlayers.includes(p.uid)?'★ Ekibimde (Çıkar)':'☆ Ekibime Ekle')+'</button>':'')+(pu&&p.uid!==state.user&&state.user?'<button class="btn btn-soft btn-block btn-sm" style="margin-top:8px" data-action="blocku" data-uid="'+p.uid+'">'+I('ban',15)+(state.blocked.includes(p.uid)?'Engeli kaldır':'Kullanıcıyı engelle')+'</button>':'')+(host&&p.uid!==state.user&&!isPast(e)?'<button class="btn btn-danger btn-block" style="margin-top:8px" data-action="removep" data-pid="'+p.pid+'">Kadrodan çıkar</button>':'');},
  receipt(s){const e=getEv(state.detail.id),p=e.parts.find(x=>x.pid===s.pid);const host=e.host===state.user;if(!host&&p.uid!==state.user)return '<h3>Gizli dekont</h3><p class="lead">KVKK gereği dekontu yalnızca yükleyen oyuncu ve etkinlik kaptanı görüntüleyebilir.</p>';
   return '<h3>Dekont</h3><p class="lead">'+esc(pname(p))+' · '+money(e.price)+'</p><div class="receipt">'+(p.receipt?'<img src="'+p.receipt+'" alt="Dekont">':'<b>HAVALE / EFT DEKONTU</b><br>Gönderen: '+esc(pname(p))+'<br>Alıcı: '+esc(U(e.host).name)+'<br>IBAN: '+esc(e.payInfo)+'<br>Tutar: <b>'+e.price.toFixed(2).replace('.',',')+' TL</b><br>Açıklama: '+esc(first(pname(p)))+' - '+esc(e.district)+'<br>Tarih: '+new Date().toLocaleDateString('tr-TR'))+'</div>'+(host&&p.pay==='RECEIPT_UPLOADED'?'<button class="btn btn-dark btn-block" style="margin-top:16px" data-action="verify" data-pid="'+p.pid+'">'+I('check',18,2.6)+'Ödemeyi onayla</button>':'');},
  attendance(s){const e=getEv(state.detail.id);const list=confirmed(e).filter(p=>p.uid!==e.host);const no=list.filter(p=>s.att[p.pid]===false).length;
   return '<h3>Yoklama</h3><p class="lead">'+esc(e.title)+' · gelmeyenin puanı −15, gelenin +2.</p><div style="margin-top:10px">'+list.map(p=>{const pu=p.uid?U(p.uid):null,came=s.att[p.pid]!==false;return '<div class="att">'+av(p,36)+'<div class="grow"><div style="font-weight:700">'+esc(pname(p))+'</div><div class="cap">'+(pu?'Puan '+pu.score+(came?'':' → <b style="color:var(--danger)">'+Math.max(0,pu.score-15)+'</b>'):'Misafir · puan etkilenmez')+'</div></div><div class="yn"><button class="y '+(came?'on':'')+'" data-action="att" data-pid="'+p.pid+'" data-v="1">Geldi</button><button class="n '+(came?'':'on')+'" data-action="att" data-pid="'+p.pid+'" data-v="0">Gelmedi</button></div></div>';}).join('')+'</div><button class="btn btn-dark btn-block" style="margin-top:16px" data-action="attsubmit">Yoklamayı kaydet'+(no?' · '+no+' gelmedi':'')+'</button>';},
  attres(s){return '<h3>Yoklama kaydedildi</h3><p class="lead">Güven puanları güncellendi.</p><div style="margin-top:10px">'+s.res.map(r=>'<div class="att">'+r.av+'<div class="grow"><div style="font-weight:700">'+esc(r.name)+'</div><div class="cap">'+(r.guest?'Misafir':r.came?'Geldi':'Gelmedi')+'</div></div>'+(r.guest?'':'<b style="color:'+(r.came?'var(--ok)':'var(--danger)')+'">'+r.before+' → '+r.after+'</b>')+'</div>').join('')+'</div><button class="btn btn-primary btn-block" style="margin-top:16px" data-action="mvp">'+I('star',18,2.2)+'Maçın adamını seç</button>';},
  mvp(s){const e=getEv(state.detail.id);const c=confirmed(e).filter(p=>p.uid&&p.uid!==state.user&&p.attended!==false);return '<h3>Maçın adamı</h3><p class="lead">Bir oyuncuya oy ver.</p><div style="margin-top:10px">'+c.map(p=>'<button class="acc" data-action="mvpsel" data-uid="'+p.uid+'">'+av(p,38)+'<span><b>'+esc(pname(p))+'</b><br><span class="cap">'+esc(posL(p.pos))+'</span></span><span class="radio '+(s.sel===p.uid?'on':'')+'">'+(s.sel===p.uid?I('check',12,3.2):'')+'</span></button>').join('')+'</div><button class="btn btn-dark btn-block" style="margin-top:14px" data-action="mvpvote" '+(s.sel?'':'disabled')+'>Oyu gönder</button>';},
- share(s){const e=getEv(s.id);return '<h3>Ekibi topla</h3><p class="lead">Linke tıklayan arkadaşın etkinliği görür, tek dokunuşla katılır.</p><div class="linkbox" style="margin:14px 0 0">'+I('link',18)+'<code>sametoymak99.github.io/TOPLA/?e='+e.invite+'</code><button class="btn btn-dark btn-sm" data-action="copylink" data-id="'+e.id+'">Kopyala</button></div><div class="wa" style="margin:12px 0 0"><div class="h">'+WA_SVG+'Mesaj önizlemesi</div><div class="b">'+esc(summary(e))+'</div></div><div style="display:flex;gap:10px;margin-top:14px"><button class="btn btn-ghost" style="flex:1" data-action="copysum" data-id="'+e.id+'">'+I('copy',18)+'Metni kopyala</button><a class="btn btn-wa" style="flex:1;text-decoration:none" target="_blank" rel="noopener" href="https://wa.me/?text='+encodeURIComponent(summary(e))+'">'+WA_SVG+'WhatsApp</a></div>';},
+ share(s){const e=getEv(s.id);const favs=state.favPlayers.filter(uid=>USERS[uid]&&!e.parts.some(p=>p.uid===uid&&p.join!=='CANCELLED'));
+  return '<h3>Ekibi topla</h3><p class="lead">Linke tıklayan arkadaşın etkinliği görür, tek dokunuşla katılır.</p><div class="linkbox" style="margin:14px 0 0">'+I('link',18)+'<code>sametoymak99.github.io/TOPLA/?e='+e.invite+'</code><button class="btn btn-dark btn-sm" data-action="copylink" data-id="'+e.id+'">Kopyala</button></div>'+
+  (favs.length?'<div class="sl">Ekibimden hızlı davet et</div><div class="wrap">'+favs.map(uid=>'<button class="chip" data-action="invsend" data-uid="'+uid+'" data-id="'+e.id+'">'+I('send',13,2.2)+esc(first(U(uid).name))+'</button>').join('')+'</div>':'')+
+  '<div class="wa" style="margin:12px 0 0"><div class="h">'+WA_SVG+'Mesaj önizlemesi</div><div class="b">'+esc(summary(e))+'</div></div>'+
+  '<div style="display:flex;gap:10px;margin-top:14px"><button class="btn btn-ghost" style="flex:1" data-action="copysum" data-id="'+e.id+'">'+I('copy',18)+'Metni kopyala</button><a class="btn btn-wa" style="flex:1;text-decoration:none" target="_blank" rel="noopener" href="https://wa.me/?text='+encodeURIComponent(summary(e))+'">'+WA_SVG+'WhatsApp</a></div>'+
+  '<button class="btn btn-primary btn-block" style="margin-top:10px" data-action="storycard" data-id="'+e.id+'">'+I('image',18)+'Story / Durum Kartı İndir (PNG)</button>';},
  qr(){const e=cur(),host=e.host===state.user,mp=myPart(e),checked=confirmed(e).filter(p=>p.checkedIn).length;
   return '<h3>'+(host?'Sahada QR yoklama':'QR ile sahada check-in')+'</h3><p class="lead">'+(host?'Oyuncular sahaya gelince bu kodu okutur; okutanlar otomatik “Geldi” işaretlenir.':'Kaptanın telefonundaki kodu okut veya tek dokunuşla check-in yap.')+'</p><div class="qrbox">'+qrSVG(e.qr)+'<code style="margin-top:8px;font-weight:800;font-size:13px">'+esc(e.qr)+'</code></div><div class="cap" style="text-align:center;margin-top:10px">'+checked+'/'+confirmed(e).length+' oyuncu sahada check-in yaptı</div>'+(mp&&mp.join==='CONFIRMED'&&!mp.checkedIn?'<button class="btn btn-dark btn-block" style="margin-top:14px" data-action="qrcheck">'+I('check',18,2.6)+'Şimdi sahadayım · Check-in yap</button>':mp&&mp.checkedIn?'<div class="pill p-green" style="margin:14px auto 0;display:flex;width:max-content">Check-in tamamlandı ✓</div>':'');},
  sos(s){const e=cur();return '<h3>'+I('zap',20,2.3)+' Son dakika oyuncu çağrısı</h3><p class="lead">Yakındaki uygun mevkideki yüksek güven puanlı oyunculara anlık SOS bildirimi gider ve Keşfet’in en üstüne sabitlenir.</p><div class="sl">Kısa not / teşvik</div><input class="input" data-bind="s.note" value="'+esc(s.note)+'" placeholder="Örn. Gelen kaleciden ücret alınmayacak"><button class="btn btn-dark btn-block" style="margin-top:16px" data-action="sossend">'+I('zap',18,2.3)+(e.sos?'SOS çağrısını kapat':'SOS yayınla')+'</button>';},
@@ -922,8 +929,11 @@ const SHEETS={
   return '<h3>Sportmenlik etiketi ver</h3><p class="lead">Takım arkadaşlarını ödüllendir.</p><div class="sl">Etiket</div><div class="wrap">'+[['dakik','Dakik'],['sportmen','Sportmen'],['iletisim','İyi iletişim']].map(b=>'<button class="chip '+(s.badge===b[0]?'on':'')+'" data-action="kbadge" data-v="'+b[0]+'">'+b[1]+'</button>').join('')+'</div><div class="sl">Oyuncu</div><div>'+peers.map(p=>'<button class="acc" data-action="ksel" data-uid="'+p.uid+'">'+av(p,36)+'<span><b>'+esc(pname(p))+'</b></span><span class="radio '+(s.uid===p.uid?'on':'')+'">'+(s.uid===p.uid?I('check',12,3.2):'')+'</span></button>').join('')+'</div><button class="btn btn-dark btn-block" style="margin-top:14px" data-action="ksend" '+(s.uid?'':'disabled')+'>Etiketi gönder</button>';},
  report(s){const e=getEv(s.id);const reasons=[['suspicious_iban','Şüpheli IBAN / kapora talebi'],['fake_event','Sahte saha veya etkinlik'],['commercial_spam','Ticari bilet satışı / spam'],['harassment','Uygunsuz iletişim']];
   return '<h3>'+I('flag',19,2.2)+' Etkinliği veya kaptanı bildir</h3><p class="lead">'+esc(e.title)+' · inceleme ekibine iletilir.</p><div class="sl">Sebep</div><div>'+reasons.map(r=>'<button class="acc" data-action="repsel" data-v="'+r[0]+'"><span><b>'+r[1]+'</b></span><span class="radio '+(s.reason===r[0]?'on':'')+'">'+(s.reason===r[0]?I('check',12,3.2):'')+'</span></button>').join('')+'</div><div class="sl">Ek açıklama (isteğe bağlı)</div><input class="input" data-bind="s.note" placeholder="Kısaca açıkla…" value="'+esc(s.note||'')+'"><button class="btn btn-danger btn-block" style="margin-top:16px" data-action="repsend">Bildirimi gönder</button>'+(state.user&&e.host!==state.user?'<button class="btn btn-soft btn-block btn-sm" style="margin-top:8px" data-action="blocku" data-uid="'+e.host+'">'+I('ban',15)+'Kaptanı engelle</button>':'');},
- auth(s){const m=s.mode||'signup';return '<h3>'+(m==='login'?'Tekrar hoş geldin':'Toplan &amp; Oyna’ya katıl')+'</h3><p class="lead">'+(m==='login'?'E-posta ve şifrenle hesabına giriş yap.':'Kadroya katılmak ve etkinlik kurmak için saniyeler içinde ücretsiz üye ol.')+'</p>'+
-  '<div class="seg" style="margin:14px 0 0"><button class="'+(m==='signup'?'on':'')+'" data-action="authmode" data-v="signup">Yeni Üye Ol</button><button class="'+(m==='login'?'on':'')+'" data-action="authmode" data-v="login">Giriş Yap</button></div>'+
+ auth(s){const m=s.mode||'signup';const gsvg='<svg width="18" height="18" viewBox="0 0 24 24"><path fill="#EA4335" d="M12 10.2v3.9h5.5c-.2 1.3-1.5 3.9-5.5 3.9-3.3 0-6-2.7-6-6s2.7-6 6-6c1.9 0 3.1.8 3.8 1.5l2.6-2.5C16.7 3.5 14.6 2.5 12 2.5 6.8 2.5 2.5 6.8 2.5 12s4.3 9.5 9.5 9.5c5.5 0 9.1-3.9 9.1-9.3 0-.6-.1-1.1-.2-1.6H12z"/><path fill="#34A853" d="M3.7 7.6l3.2 2.3C7.8 7.7 9.7 6.3 12 6.3c1.9 0 3.1.8 3.8 1.5l2.6-2.5C16.7 3.5 14.6 2.5 12 2.5 8.3 2.5 5.2 4.6 3.7 7.6z"/><path fill="#FBBC05" d="M12 21.5c2.6 0 4.8-.9 6.4-2.4l-3-2.5c-.8.6-1.9 1-3.4 1-2.6 0-4.9-1.8-5.7-4.2l-3.2 2.4c1.5 3.3 4.9 5.7 8.9 5.7z"/><path fill="#4285F4" d="M21.1 12.2c0-.6-.1-1.1-.2-1.6H12v3.9h5.5c-.3 1.4-1.1 2.5-2.1 3.1l3 2.5c1.8-1.6 2.7-4 2.7-7.9z"/></svg>';
+  return '<h3>'+(m==='login'?'Tekrar hoş geldin':'Toplan &amp; Oyna’ya katıl')+'</h3><p class="lead">'+(m==='login'?'Tek tıkla Google veya e-posta şifrenle giriş yap.':'Kadroya katılmak ve etkinlik kurmak için hemen ücretsiz üye ol.')+'</p>'+
+  '<button class="btn btn-ghost btn-block" style="margin-top:14px;border-width:1.5px" data-action="authgoogle">'+gsvg+'Google ile Devam Et</button>'+
+  '<div style="display:flex;align-items:center;gap:10px;margin:14px 0 0;color:var(--muted-foreground);font-size:12px;font-weight:700"><span style="flex:1;height:1px;background:var(--border)"></span>VEYA E-POSTA İLE<span style="flex:1;height:1px;background:var(--border)"></span></div>'+
+  '<div class="seg" style="margin:12px 0 0"><button class="'+(m==='signup'?'on':'')+'" data-action="authmode" data-v="signup">Yeni Üye Ol</button><button class="'+(m==='login'?'on':'')+'" data-action="authmode" data-v="login">Giriş Yap</button></div>'+
   (s.needConfirm?'<div class="card" style="margin:12px 0 0;background:#FFF7E6;border-color:#F3DFB4"><div class="cap" style="color:#8F5E00;line-height:1.45"><b>E-posta doğrulaması bekleniyor</b><br>Gelen kutunu (ve Spam klasörünü) kontrol et. Mail gelmediyse aşağıdaki butondan tekrar gönderebilirsin.</div><button class="btn btn-soft btn-sm btn-block" style="margin-top:10px" data-action="authresend">Doğrulama mailini tekrar gönder</button></div>':'')+
   (m==='signup'?'<div class="sl">Ad Soyad</div><input class="input" data-bind="s.name" placeholder="Örn. Samet Oymak" value="'+esc(s.name||'')+'">':'')+
   '<div class="sl">E-posta</div><input class="input" type="email" autocomplete="email" data-bind="s.email" placeholder="ornek@eposta.com" value="'+esc(s.email||'')+'">'+
@@ -1052,6 +1062,85 @@ const A={
  authmode(d){state.sheet.mode=d.v;renderSheet();},
  authdist(d){state.sheet.district=d.v;renderSheet();},
  authkvkk(){state.sheet.kvkk=!state.sheet.kvkk;renderSheet();},
+ async authgoogle(){
+  if(!SB){toast('Bağlantı hazırlanıyor, tekrar dene','info');return;}
+  const redirectUrl=window.location.origin+window.location.pathname;
+  const {error}=await SB.auth.signInWithOAuth({provider:'google',options:{redirectTo:redirectUrl}});
+  if(error){
+   toast('Google girişi için Supabase > Providers > Google aktif edilmeli','info');
+  }
+ },
+ locateme(){
+  if(!navigator.geolocation){toast('Tarayıcı konum özelliğini desteklemiyor','info');return;}
+  toast('Konumun alınıyor…','nav');
+  navigator.geolocation.getCurrentPosition(pos=>{
+   state.gps=[pos.coords.latitude,pos.coords.longitude];
+   render();
+   toast('Konumuna göre sıralandı','check');
+  },()=>{toast('Konum izni verilmedi — ilçe merkezi kullanılıyor','info');},{timeout:6000});
+ },
+ favp(d){
+  const uid=d.uid;if(!uid)return;
+  const i=state.favPlayers.indexOf(uid);
+  if(i>=0){state.favPlayers.splice(i,1);toast('Ekibim listesinden çıkarıldı','info');}
+  else{state.favPlayers.push(uid);toast(first(U(uid).name)+' ekibine eklendi ★','check');}
+  try{localStorage.setItem('topla_fav_players',JSON.stringify(state.favPlayers));}catch(_){}
+  if(state.sheet)renderSheet();
+  render();
+ },
+ async storycard(d){
+  const e=getEv(d.id);if(!e)return;
+  const c=CAT(e.cat),l=left(e);
+  const cv=document.createElement('canvas');cv.width=1080;cv.height=1920;
+  const x=cv.getContext('2d');
+  const g=x.createLinearGradient(0,0,1080,1920);
+  g.addColorStop(0,'#0E1116');g.addColorStop(0.55,'#171D26');g.addColorStop(1,'#0B0D12');
+  x.fillStyle=g;x.fillRect(0,0,1080,1920);
+  x.strokeStyle='rgba(198,244,50,0.12)';x.lineWidth=4;
+  for(let r=180;r<=660;r+=160){x.beginPath();x.arc(920,240,r,0,Math.PI*2);x.stroke();}
+  const rrect=(px,py,w,h,r,fill)=>{x.fillStyle=fill;x.beginPath();x.roundRect(px,py,w,h,r);x.fill();};
+  rrect(80,120,270,56,28,'#C6F432');
+  x.fillStyle='#0E1116';x.font='bold 28px sans-serif';x.fillText('TOPLAN & OYNA',112,158);
+  rrect(80,260,240,54,27,'rgba(255,255,255,0.12)');
+  x.fillStyle='#FFFFFF';x.font='bold 28px sans-serif';x.fillText(c.label.toUpperCase(),112,297);
+  if(l>0&&l<=3){
+   rrect(340,260,260,54,27,'#FF5B2E');
+   x.fillStyle='#FFFFFF';x.fillText('SON '+l+' KİŞİ!',375,297);
+  }
+  x.fillStyle='#FFFFFF';x.font='900 72px sans-serif';
+  const words=String(e.title||'Etkinlik').split(' ');
+  let line='',yy=440;
+  for(const w of words){
+   const test=line?line+' '+w:w;
+   if(x.measureText(test).width>900){x.fillText(line,80,yy);line=w;yy+=92;}
+   else line=test;
+  }
+  if(line){x.fillText(line,80,yy);yy+=92;}
+  rrect(80,yy+40,920,560,44,'rgba(255,255,255,0.07)');
+  const rows=[
+   ['TARİH',dayLabel(e.start)+' · '+hm(e.start)+' ('+e.dur+' dk)'],
+   ['MEKAN',e.online?(e.venue+' (Online)'):(e.venue+' · '+e.district)],
+   ['KADRO',confirmed(e).length+' / '+e.max+' kişi'+(needText(e)?' · Aranan: '+needText(e):'')],
+   ['ÜCRET',money(e.price)+(e.price>0?' / kişi':'')]
+  ];
+  rows.forEach((rw,idx)=>{
+   const ry=yy+125+idx*125;
+   x.fillStyle='#C6F432';x.font='bold 24px sans-serif';x.fillText(rw[0],130,ry);
+   x.fillStyle='#FFFFFF';x.font='bold 34px sans-serif';x.fillText(rw[1].slice(0,36),130,ry+44);
+  });
+  rrect(80,1640,920,140,36,'#C6F432');
+  x.fillStyle='#0E1116';x.font='800 32px sans-serif';x.fillText('HEMEN KATILMA LİNKİ',130,1695);
+  x.font='bold 30px monospace';x.fillText('sametoymak99.github.io/TOPLA/?e='+e.invite,130,1744);
+  cv.toBlob(async blob=>{
+   if(!blob)return;
+   const file=new File([blob],'toplan-oyna-'+e.invite.toLowerCase()+'.png',{type:'image/png'});
+   if(navigator.canShare&&navigator.canShare({files:[file]})){
+    try{await navigator.share({title:e.title,text:summary(e),files:[file]});return;}catch(_){}
+   }
+   const a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download='toplan-oyna-'+e.invite.toLowerCase()+'.png';a.click();
+   toast('Story görseli (PNG) indirildi!','image');
+  },'image/png');
+ },
  async authresend(){
   const em=(state.sheet&&state.sheet.email||'').trim();
   if(!em||!SB){toast('E-posta adresini gir','info');return;}
@@ -1700,6 +1789,37 @@ async function bootApp(){
   }
  },{passive:false});
 })();
+
+/* ---------- REAL LEAFLET MAP RENDERER ---------- */
+let lfMap=null;
+const _origRenderFn=render;
+render=function(opts){
+ _origRenderFn(opts);
+ const mapEl=document.getElementById('live-map');
+ if(!mapEl||!window.L){if(lfMap){try{lfMap.remove();}catch(_){}lfMap=null;}return;}
+ if(lfMap){try{lfMap.remove();}catch(_){}lfMap=null;}
+ const list=upcoming().filter(e=>matchCat(e)&&radiusOk(e)&&e.lat!=null&&e.lng!=null);
+ const center=state.gps||(list.length?[list[0].lat,list[0].lng]:myLoc());
+ lfMap=L.map(mapEl,{zoomControl:false,attributionControl:false}).setView(center,12);
+ L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png',{maxZoom:18}).addTo(lfMap);
+ if(state.gps){
+  L.circleMarker(state.gps,{radius:8,color:'#fff',weight:3,fillColor:'#2563EB',fillOpacity:1}).addTo(lfMap);
+ }
+ list.forEach(e=>{
+  const sel=state.mapSel===e.id,l=left(e);
+  const bg=sel?'#C6F432':'#0E1116',fg=sel?'#0E1116':(l<=2&&l>0?'#FF8A5B':'#C6F432');
+  const icon=L.divIcon({
+   className:'',
+   iconSize:[34,34],
+   iconAnchor:[17,34],
+   html:'<div style="width:32px;height:32px;border-radius:50% 50% 50% 0;transform:rotate(-45deg);background:'+bg+';border:2.5px solid #fff;box-shadow:0 3px 10px rgba(0,0,0,.35);display:grid;place-items:center"><span style="transform:rotate(45deg);font-size:12px;font-weight:800;color:'+fg+'">'+(l>0?l:'✓')+'</span></div>'
+  });
+  L.marker([e.lat,e.lng],{icon}).addTo(lfMap).on('click',()=>{
+   state.mapSel=state.mapSel===e.id?null:e.id;
+   render();
+  });
+ });
+};
 
 bootApp();
 </script>
