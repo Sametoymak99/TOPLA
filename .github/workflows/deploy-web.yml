@@ -15,12 +15,9 @@ concurrency:
   cancel-in-progress: true
 
 jobs:
-  deploy-web:
-    name: Publish Mobile-Style Web PWA to GitHub Pages
+  package-pwa:
+    name: Package Mobile-Style Web PWA
     runs-on: ubuntu-latest
-    environment:
-      name: github-pages
-      url: ${{ steps.deployment.outputs.page_url }}
     steps:
       - name: Checkout repository
         uses: actions/checkout@v4
@@ -33,6 +30,14 @@ jobs:
         with:
           path: pwa
 
+  deploy-web:
+    name: Publish to GitHub Pages
+    needs: package-pwa
+    runs-on: ubuntu-latest
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
       - name: Deploy to GitHub Pages
         id: deployment
         uses: actions/deploy-pages@v4
