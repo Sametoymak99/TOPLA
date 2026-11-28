@@ -44,11 +44,11 @@ svg{flex:none}
 }
 #app{flex:1;min-height:0;display:flex;flex-direction:column;position:relative}
 .scroller{flex:1;overflow-y:auto;overflow-x:hidden;padding-top:var(--st);padding-bottom:112px;scrollbar-width:none;overscroll-behavior:contain}
-.scroller::-webkit-scrollbar,.hscroll::-webkit-scrollbar{display:none}
+.scroller::-webkit-scrollbar{display:none}.hscroll::-webkit-scrollbar{height:5px}.hscroll::-webkit-scrollbar-thumb{background:#CCCAC2;border-radius:99px}.hscroll::-webkit-scrollbar-track{background:transparent}
 .scroller.nohead{padding-top:0}
 .pad{padding:0 20px}
 .muted{color:var(--muted-foreground)}
-.hscroll{display:flex;gap:10px;overflow-x:auto;padding:0 20px;scroll-snap-type:x proximity;scrollbar-width:none}
+.hscroll{display:flex;gap:10px;overflow-x:auto;padding:0 20px 6px;scroll-snap-type:x proximity;scrollbar-width:thin;scrollbar-color:#C9C7C0 transparent;cursor:grab;-webkit-overflow-scrolling:touch;touch-action:pan-x}.hscroll.dragging{cursor:grabbing;scroll-snap-type:none;user-select:none}
 .hscroll>*{scroll-snap-align:start}
 h1,h2,h3{letter-spacing:-.02em}
 .sec-h{display:flex;justify-content:space-between;align-items:center;padding:24px 20px 12px}
@@ -616,7 +616,7 @@ function seedNotifs(){NOTIFS=[
  {to:'u-caner',ic:'check',text:'Ataşehir 7v7 ödemen <b>onaylandı</b>.',t:now()-5*3600000,read:true,ev:'ev-past',tab:'odeme'}
 ];}
 const me=()=>state.user&&USERS[state.user]?USERS[state.user]:GUEST_USER;
-function requireAuth(next){if(state.user&&USERS[state.user])return true;openSheet('auth',{mode:'signup',name:'',email:'',pass:'',district:'Kadıköy',kvkk:false,next:next||null});return false;}
+function requireAuth(next){if(state.user&&USERS[state.user])return true;openSheet('auth',{mode:'signup',name:'',email:'',pass:'',district:'Kadıköy',kvkk:false,needConfirm:false,next:next||null});return false;}
 const myNotifs=()=>NOTIFS.filter(n=>n.to===state.user||n.to==='*');
 function notify(to,ic,text,ev,tab){NOTIFS.unshift({to,ic,text,t:now(),read:false,ev,tab});if(to===state.user)toast(text.replace(/<[^>]+>/g,''),ic);}
 
@@ -754,7 +754,7 @@ const BADGES=[
 function ring(s){const r=40,c=2*Math.PI*r,col=s>=90?'#C6F432':s>=75?'#F5B83D':'#FF6B5E';return '<div class="ring"><svg width="96" height="96" viewBox="0 0 96 96"><circle cx="48" cy="48" r="'+r+'" stroke="rgba(255,255,255,.12)" stroke-width="8" fill="none"/><circle cx="48" cy="48" r="'+r+'" stroke="'+col+'" stroke-width="8" fill="none" stroke-linecap="round" stroke-dasharray="'+c+'" stroke-dashoffset="'+(c*(1-s/100))+'" transform="rotate(-90 48 48)"/></svg><b>'+s+'</b><small>güven</small></div>';}
 function viewProfile(){if(!state.user)return '<div class="ph"><h1>Profil</h1><p>Misafir olarak yakındaki tüm etkinlikleri inceleyebilirsin.</p></div><div class="card"><div class="empty" style="padding:20px 10px"><div class="ei">'+I('shieldcheck',28)+'</div><b>Hesabına giriş yap veya üye ol</b>Kadroya katılmak, kendi maçını açmak ve güven puanı biriktirmek için ücretsiz hesap oluştur.<div style="margin-top:16px;display:flex;flex-direction:column;gap:8px"><button class="btn btn-dark btn-block" data-action="openauth">Üye Ol / Giriş Yap</button></div></div></div><div class="card" style="padding:14px 16px"><button class="between" style="width:100%" data-action="legal"><span class="row">'+I('doc',18)+'<b>KVKK &amp; Masraf Paylaşımı Kuralları</b></span>'+I('chev',18)+'</button></div><div class="foot">Toplan &amp; Oyna · Sosyal &amp; Sportif Etkinlik Platformu</div>';
  const u=me();const hostedNow=EVENTS.filter(e=>e.host===u.id).length;
- let h='<div class="ph" style="display:flex;justify-content:space-between;align-items:center"><h1>Profil</h1><button class="iconbtn" data-action="notifs">'+I('bell',21)+'</button></div>';
+ let h='<div class="ph" style="display:flex;justify-content:space-between;align-items:center"><h1>Profil</h1><div style="display:flex;gap:8px;align-items:center"><button class="btn btn-ghost btn-sm" style="height:40px;border-radius:13px" data-action="editprofile">Düzenle</button><button class="iconbtn" data-action="notifs">'+I('bell',21)+'</button></div></div>';
  h+='<div class="pro">'+uav(u.id,62)+'<div style="min-width:0"><div class="nm">'+esc(u.name)+'</div><div class="sub">@'+esc(u.user||first(u.name).toLowerCase())+' · '+esc(u.district)+'</div><div style="margin-top:10px"><span class="pill p-lime">'+(u.score>=90?'Güvenilir oyuncu':u.score>=75?'Orta güven':'Düşük güven')+'</span></div></div>'+ring(u.score)+'</div>';
  h+='<div class="stats"><div class="stat"><b>'+u.played+'</b><span>Katıldığı</span></div><div class="stat"><b>'+u.wins+'</b><span>Galibiyet</span></div><div class="stat"><b>'+u.elo+'</b><span>Elo Puanı</span></div></div>';
  h+='<div class="card" style="padding:14px 16px"><div class="between"><h4>Sportmenlik etiketleri</h4><span class="cap">Oyuncu oyları</span></div><div class="wrap" style="margin-top:10px"><span class="pill p-green">Dakik ×'+(u.kudos.dakik||0)+'</span><span class="pill p-lime">Sportmen ×'+(u.kudos.sportmen||0)+'</span><span class="pill p-grey">İyi iletişim ×'+(u.kudos.iletisim||0)+'</span></div></div>';
@@ -924,14 +924,16 @@ const SHEETS={
   return '<h3>'+I('flag',19,2.2)+' Etkinliği veya kaptanı bildir</h3><p class="lead">'+esc(e.title)+' · inceleme ekibine iletilir.</p><div class="sl">Sebep</div><div>'+reasons.map(r=>'<button class="acc" data-action="repsel" data-v="'+r[0]+'"><span><b>'+r[1]+'</b></span><span class="radio '+(s.reason===r[0]?'on':'')+'">'+(s.reason===r[0]?I('check',12,3.2):'')+'</span></button>').join('')+'</div><div class="sl">Ek açıklama (isteğe bağlı)</div><input class="input" data-bind="s.note" placeholder="Kısaca açıkla…" value="'+esc(s.note||'')+'"><button class="btn btn-danger btn-block" style="margin-top:16px" data-action="repsend">Bildirimi gönder</button>'+(state.user&&e.host!==state.user?'<button class="btn btn-soft btn-block btn-sm" style="margin-top:8px" data-action="blocku" data-uid="'+e.host+'">'+I('ban',15)+'Kaptanı engelle</button>':'');},
  auth(s){const m=s.mode||'signup';return '<h3>'+(m==='login'?'Tekrar hoş geldin':'Toplan &amp; Oyna’ya katıl')+'</h3><p class="lead">'+(m==='login'?'E-posta ve şifrenle hesabına giriş yap.':'Kadroya katılmak ve etkinlik kurmak için saniyeler içinde ücretsiz üye ol.')+'</p>'+
   '<div class="seg" style="margin:14px 0 0"><button class="'+(m==='signup'?'on':'')+'" data-action="authmode" data-v="signup">Yeni Üye Ol</button><button class="'+(m==='login'?'on':'')+'" data-action="authmode" data-v="login">Giriş Yap</button></div>'+
+  (s.needConfirm?'<div class="card" style="margin:12px 0 0;background:#FFF7E6;border-color:#F3DFB4"><div class="cap" style="color:#8F5E00;line-height:1.45"><b>E-posta doğrulaması bekleniyor</b><br>Gelen kutunu (ve Spam klasörünü) kontrol et. Mail gelmediyse aşağıdaki butondan tekrar gönderebilirsin.</div><button class="btn btn-soft btn-sm btn-block" style="margin-top:10px" data-action="authresend">Doğrulama mailini tekrar gönder</button></div>':'')+
   (m==='signup'?'<div class="sl">Ad Soyad</div><input class="input" data-bind="s.name" placeholder="Örn. Samet Oymak" value="'+esc(s.name||'')+'">':'')+
   '<div class="sl">E-posta</div><input class="input" type="email" autocomplete="email" data-bind="s.email" placeholder="ornek@eposta.com" value="'+esc(s.email||'')+'">'+
   '<div class="sl">Şifre</div><input class="input" type="password" autocomplete="'+(m==='login'?'current-password':'new-password')+'" data-bind="s.pass" placeholder="'+(m==='login'?'Şifreniz':'En az 6 karakter')+'" value="'+esc(s.pass||'')+'">'+
-  (m==='signup'?'<div class="sl">İlçen</div><div class="hscroll chips" style="padding:0" data-keep="adist">'+Object.keys(DISTRICTS).map(d=>'<button class="chip '+((s.district||'Kadıköy')===d?'on':'')+'" data-action="authdist" data-v="'+d+'">'+d+'</button>').join('')+'</div>'+
-   '<button class="toggle '+(s.kvkk?'on':'')+'" style="margin-top:14px" data-action="authkvkk"><span class="tx"><b>KVKK ve Kullanım Koşullarını onaylıyorum</b><span>Ortak masraf paylaşımı ve topluluk kuralları</span></span><span class="sw"></span></button>'+
+  (m==='signup'?'<div class="sl">İlçen</div><div class="hscroll chips" style="padding:0 0 6px" data-keep="adist">'+Object.keys(DISTRICTS).map(d=>'<button class="chip '+((s.district||'Kadıköy')===d?'on':'')+'" data-action="authdist" data-v="'+d+'">'+d+'</button>').join('')+'</div>'+
+   '<button class="toggle '+(s.kvkk?'on':'')+'" style="margin-top:12px" data-action="authkvkk"><span class="tx"><b>KVKK ve Kullanım Koşullarını onaylıyorum</b><span>Ortak masraf paylaşımı ve topluluk kuralları</span></span><span class="sw"></span></button>'+
    '<button class="btn btn-ghost btn-block btn-sm" style="margin-top:8px" data-action="legal">'+I('doc',15)+'KVKK Aydınlatma Metni’ni oku</button>'+
    '<button class="btn btn-dark btn-block" style="margin-top:14px" '+(state.authBusy?'disabled':'')+' data-action="authok">'+(state.authBusy?'Kaydediliyor…':'Üye Ol ve Başla')+'</button>'
   :'<button class="btn btn-dark btn-block" style="margin-top:18px" '+(state.authBusy?'disabled':'')+' data-action="authlogin">'+(state.authBusy?'Giriş yapılıyor…':'Giriş Yap')+'</button>');},
+ editprofile(s){return '<h3>Profili düzenle</h3><p class="lead">İlçen, mevkin ve varsa IBAN bilgin etkinlik oluştururken otomatik doldurulur.</p><div class="sl">Ad Soyad</div><input class="input" data-bind="s.name" value="'+esc(s.name||'')+'"><div class="sl">İlçen</div><div class="hscroll chips" style="padding:0 0 6px" data-keep="epdist">'+Object.keys(DISTRICTS).map(d=>'<button class="chip '+(s.district===d?'on':'')+'" data-action="epdist" data-v="'+d+'">'+d+'</button>').join('')+'</div><div class="sl">Futbol mevkisi</div><div class="wrap">'+['GK','DEF','MID','FWD'].map(p=>'<button class="chip '+(s.fpos===p?'on':'')+'" data-action="eppos" data-v="'+p+'">'+posL(p)+'</button>').join('')+'</div><div class="sl">Varsayılan IBAN (isteğe bağlı)</div><input class="input" style="font-family:ui-monospace,Menlo,monospace" data-bind="s.iban" placeholder="TR00 0000 0000 0000 0000 0000 00" value="'+esc(s.iban||'')+'"><button class="btn btn-dark btn-block" style="margin-top:16px" data-action="epsave">Kaydet</button>';},
  legal(){return '<h3>KVKK &amp; Kullanım Koşulları</h3><p class="lead">6698 sayılı KVKK aydınlatma özeti ve platform kuralları.</p><div class="card" style="margin:12px 0 0"><div class="kv" style="border:0"><span>1. Ödeme Aracılığı Yoktur</span><b>Ortak masraf takibi</b></div><p class="desc" style="font-size:12.5px">Toplan &amp; Oyna ödeme kuruluşu veya elektronik para şirketi değildir. Kişi başı tutarlar yalnızca saha/mekan ortak gider paylaşımı bilgilendirmesidir.</p><div class="kv" style="margin-top:10px"><span>2. IBAN &amp; Dekont Gizliliği</span><b>Sadece kadro/kaptan</b></div><p class="desc" style="font-size:12.5px">Tam IBAN yalnızca kadroya kabul edilen katılımcılara açılır. Dekont görsellerini sadece etkinlik kaptanı görür ve etkinlikten 7 gün sonra otomatik silinir.</p><div class="kv" style="margin-top:10px"><span>3. Online / E-Spor Odaları</span><b>Tamamen ücretsiz</b></div><p class="desc" style="font-size:12.5px">Dijital ve online etkinliklerde ücret veya IBAN talep edilemez.</p><div class="kv" style="margin-top:10px"><span>4. Veri Silme Hakkı</span><b>Anında silme</b></div><p class="desc" style="font-size:12.5px">Profil → Hesabımı Sil adımıyla tüm kişisel verilerinizi kalıcı olarak silebilirsiniz.</p></div><button class="btn btn-dark btn-block" style="margin-top:16px" data-action="close-sheet">Kapat</button>';},
  blockedlist(){return '<h3>Engellenen kullanıcılar</h3><p class="lead">Engellediğin kişilerin sohbet mesajlarını görmezsin ve oyuncu aramasında karşına çıkmazlar.</p><div style="margin-top:10px">'+(state.blocked.length?state.blocked.map(uid=>'<div class="prow">'+uav(uid,36)+'<div class="grow"><div class="nm">'+esc(U(uid)?U(uid).name:uid)+'</div></div><button class="btn btn-soft btn-sm" data-action="blocku" data-uid="'+uid+'">Engeli kaldır</button></div>').join(''):'<div class="empty" style="padding:22px">Engellediğin kullanıcı yok.</div>')+'</div>';},
  delacc(){return '<h3 style="color:var(--danger)">'+I('trash',20,2.2)+' Hesabımı kalıcı sil</h3><p class="lead">Profilin, katılımların ve sohbet geçmişin kalıcı olarak silinir; yönettiğin açık etkinlikler iptal edilir. Bu işlem geri alınamaz.</p><div style="display:flex;gap:10px;margin-top:18px"><button class="btn btn-ghost" style="flex:1" data-action="close-sheet">Vazgeç</button><button class="btn btn-danger" style="flex:1" data-action="delaccok">Evet, kalıcı sil</button></div>';},
@@ -1046,10 +1048,27 @@ const A={
  ksend(){const e=cur(),s=state.sheet;e.kudosGiven[state.user]=s.uid;U(s.uid).kudos[s.badge]=(U(s.uid).kudos[s.badge]||0)+1;closeSheet();render();toast(first(U(s.uid).name)+' için sportmenlik etiketi gönderildi','shieldcheck');},
  clubtog(d){const cl=CLUBS.find(x=>x.id===d.id),i=cl.members.indexOf(state.user);if(i>=0)cl.members.splice(i,1);else cl.members.push(state.user);render();toast(i>=0?'Kulüpten ayrıldın':cl.name+' kulübüne katıldın','users');},
  newclub(){if(!requireAuth())return;openSheet('newclub',{name:'',cat:'football'});},
- openauth(){openSheet('auth',{mode:'signup',name:'',email:'',pass:'',district:'Kadıköy',kvkk:false,next:null});},
+ openauth(){openSheet('auth',{mode:'signup',name:'',email:'',pass:'',district:'Kadıköy',kvkk:false,needConfirm:false,next:null});},
  authmode(d){state.sheet.mode=d.v;renderSheet();},
  authdist(d){state.sheet.district=d.v;renderSheet();},
  authkvkk(){state.sheet.kvkk=!state.sheet.kvkk;renderSheet();},
+ async authresend(){
+  const em=(state.sheet&&state.sheet.email||'').trim();
+  if(!em||!SB){toast('E-posta adresini gir','info');return;}
+  const {error}=await SB.auth.resend({type:'signup',email:em});
+  if(error)toast(trAuthErr(error.message),'info');
+  else toast('Doğrulama maili tekrar gönderildi (Spam klasörünü de kontrol et)','check');
+ },
+ editprofile(){const u=me();openSheet('editprofile',{name:u.name,district:u.district||'Kadıköy',fpos:(u.pos&&u.pos.football)||'MID',iban:u.iban||localStorage.getItem('topla_iban_'+(u.id||''))||''});},
+ epdist(d){state.sheet.district=d.v;renderSheet();},
+ eppos(d){state.sheet.fpos=d.v;renderSheet();},
+ async epsave(){
+  const s=state.sheet,u=me(),nm=(s.name||'').trim()||u.name;
+  u.name=nm;u.district=s.district;u.pos=Object.assign({},u.pos,{football:s.fpos});
+  if(s.iban&&s.iban.trim()){u.iban=s.iban.trim();try{localStorage.setItem('topla_iban_'+u.id,u.iban);}catch(_){}}
+  if(SB&&isUuid(state.user))await SB.from('profiles').update({full_name:nm,district:s.district,preferred_positions:u.pos}).eq('id',state.user);
+  closeSheet();render();toast('Profil güncellendi','check');
+ },
  async authlogin(){
   const s=state.sheet,em=(s.email||'').trim(),pw=s.pass||'';
   if(!em||!pw){toast('E-posta ve şifre gir','info');return;}
@@ -1058,7 +1077,10 @@ const A={
   try{
    const {data,error}=await SB.auth.signInWithPassword({email:em,password:pw});
    state.authBusy=false;
-   if(error){renderSheet();toast(trAuthErr(error.message),'info');return;}
+   if(error){
+    if(String(error.message||'').toLowerCase().includes('email not confirmed'))s.needConfirm=true;
+    renderSheet();toast(trAuthErr(error.message),'info');return;
+   }
    if(data&&data.user){await loadMyProfile(data.user);await syncLiveAll();const nx=s.next;closeSheet();render({top:true});toast('Hoş geldin, '+first(me().name)+'!','check');if(nx==='fab')A.fab();else if(nx==='join'&&state.detail)A.join();}
   }catch(err){state.authBusy=false;renderSheet();toast('Giriş hatası: '+err.message,'info');}
  },
@@ -1076,8 +1098,8 @@ const A={
    state.authBusy=false;
    if(error){renderSheet();toast(trAuthErr(error.message),'info');return;}
    if(data&&data.user&&!data.session){
-    state.sheet.mode='login';renderSheet();
-    toast('Kayıt oluşturuldu! E-postana gelen doğrulama linkine tıklayıp giriş yapabilirsin.','check');
+    s.mode='login';s.needConfirm=true;renderSheet();
+    toast('Kayıt alındı — e-posta doğrulaması gerekiyor','info');
     return;
    }
    if(data&&data.user){
@@ -1618,6 +1640,8 @@ async function bootApp(){
   if(found)state.detail={id:found.id,tab:'kadro'};
  }
  render();
+ // Register minimal service worker for PWA installability
+ if('serviceWorker' in navigator){navigator.serviceWorker.register('sw.js').catch(()=>{});}
  if(!SB)return;
  try{
   const {data:{session}}=await SB.auth.getSession();
@@ -1629,6 +1653,40 @@ async function bootApp(){
   });
  }catch(e){console.warn('[Toplan & Oyna] Başlangıç uyarısı:',e);}
 }
+
+/* ---------- DESKTOP DRAG & WHEEL HORIZONTAL SCROLL ---------- */
+(function initHScrollEnhancements(){
+ let dragEl=null,startX=0,startLeft=0,moved=0;
+ document.addEventListener('mousedown',ev=>{
+  const el=ev.target.closest&&ev.target.closest('.hscroll');
+  if(!el||ev.button!==0)return;
+  dragEl=el;startX=ev.clientX;startLeft=el.scrollLeft;moved=0;
+ });
+ document.addEventListener('mousemove',ev=>{
+  if(!dragEl)return;
+  const dx=ev.clientX-startX;
+  if(Math.abs(dx)>4){moved=Math.abs(dx);dragEl.classList.add('dragging');dragEl.scrollLeft=startLeft-dx;}
+ });
+ document.addEventListener('mouseup',()=>{
+  if(!dragEl)return;
+  dragEl.classList.remove('dragging');
+  if(moved>6){
+   const prevent=e=>{e.preventDefault();e.stopPropagation();};
+   dragEl.addEventListener('click',prevent,{capture:true,once:true});
+   setTimeout(()=>{},50);
+  }
+  dragEl=null;
+ });
+ document.addEventListener('wheel',ev=>{
+  const el=ev.target.closest&&ev.target.closest('.hscroll');
+  if(!el||el.scrollWidth<=el.clientWidth)return;
+  if(Math.abs(ev.deltaY)>Math.abs(ev.deltaX)){
+   el.scrollLeft+=ev.deltaY;
+   ev.preventDefault();
+  }
+ },{passive:false});
+})();
+
 bootApp();
 </script>
 </body>
