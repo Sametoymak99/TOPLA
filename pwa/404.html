@@ -1094,7 +1094,8 @@ const A={
   state.authBusy=true;renderSheet();
   try{
    const uname=(nm.toLowerCase().replace(/[^a-z0-9]/g,'')||'oyuncu')+'_'+Math.floor(100+Math.random()*900);
-   const {data,error}=await SB.auth.signUp({email:em,password:pw,options:{data:{full_name:nm,username:uname,district:dist}}});
+   const redirectUrl=window.location.origin+window.location.pathname;
+   const {data,error}=await SB.auth.signUp({email:em,password:pw,options:{emailRedirectTo:redirectUrl,data:{full_name:nm,username:uname,district:dist}}});
    state.authBusy=false;
    if(error){renderSheet();toast(trAuthErr(error.message),'info');return;}
    if(data&&data.user&&!data.session){
@@ -1644,12 +1645,25 @@ async function bootApp(){
  if('serviceWorker' in navigator){navigator.serviceWorker.register('sw.js').catch(()=>{});}
  if(!SB)return;
  try{
+  const hadVerifyHash=/access_token=|type=signup|type=recovery/i.test(location.hash||'');
   const {data:{session}}=await SB.auth.getSession();
-  if(session&&session.user)await loadMyProfile(session.user);
+  if(session&&session.user){
+   await loadMyProfile(session.user);
+   if(hadVerifyHash){
+    history.replaceState(null,'',location.pathname+location.search);
+    toast('E-posta doğrulandı! Hoş geldin, '+first(me().name),'check');
+   }
+  }
   await syncLiveAll();
   SB.auth.onAuthStateChange(async(ev,sess)=>{
    if(ev==='SIGNED_OUT'){state.user=null;render();}
-   else if(sess&&sess.user&&state.user!==sess.user.id){await loadMyProfile(sess.user);await syncLiveAll();}
+   else if(sess&&sess.user&&state.user!==sess.user.id){
+    await loadMyProfile(sess.user);await syncLiveAll();
+    if(/access_token=|type=signup/i.test(location.hash||'')){
+     history.replaceState(null,'',location.pathname+location.search);
+     toast('E-posta doğrulandı! Hoş geldin, '+first(me().name),'check');
+    }
+   }
   });
  }catch(e){console.warn('[Toplan & Oyna] Başlangıç uyarısı:',e);}
 }
