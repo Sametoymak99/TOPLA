@@ -3,42 +3,42 @@ import 'package:material_ui/material_ui.dart';
 class AppColors {
   AppColors._();
 
-  // Brand Palette - Sporty Turf Emerald & Electric Slate
-  static const Color primary = Color(0xFF10B981); // Emerald 500
-  static const Color primaryDark = Color(0xFF047857); // Emerald 700
-  static const Color primaryLight = Color(0xFFD1FAE5); // Emerald 100
+  // Unslop Warm Neutral Ramp + Turf Lime Accent
+  static const Color primary = Color(0xFF191715); // Matte Scoreboard Ink
+  static const Color primaryDark = Color(0xFF141413);
+  static const Color primaryLight = Color(0xFFC6F432); // Turf Lime Accent
 
-  static const Color secondary = Color(0xFF2563EB); // Royal Blue 600
-  static const Color accent = Color(0xFFF59E0B); // Amber 500
+  static const Color secondary = Color(0xFF5E554A);
+  static const Color accent = Color(0xFFC84B24);
 
-  // Backgrounds & Surfaces
-  static const Color background = Color(0xFFF8FAFC); // Slate 50
-  static const Color surface = Color(0xFFFFFFFF);
-  static const Color surfaceVariant = Color(0xFFF1F5F9); // Slate 100
-  static const Color border = Color(0xFFE2E8F0); // Slate 200
+  // Warm Neutral Surfaces
+  static const Color background = Color(0xFFF7F4EE);
+  static const Color surface = Color(0xFFFDFBF7);
+  static const Color surfaceVariant = Color(0xFFEFE9DF);
+  static const Color border = Color(0x14191715); // 8% hairline
 
-  // Typography
-  static const Color textPrimary = Color(0xFF0F172A); // Slate 900
-  static const Color textSecondary = Color(0xFF475569); // Slate 600
-  static const Color textMuted = Color(0xFF94A3B8); // Slate 400
+  // Three Text Roles
+  static const Color textPrimary = Color(0xFF191715);
+  static const Color textSecondary = Color(0xFF5E554A);
+  static const Color textMuted = Color(0xFF786F63);
 
-  // Semantic Status Colors
-  static const Color success = Color(0xFF16A34A);
-  static const Color warning = Color(0xFFD97706);
-  static const Color danger = Color(0xFFDC2626);
-  static const Color info = Color(0xFF0284C7);
+  // Toned Semantic Status Colors
+  static const Color success = Color(0xFF16804A);
+  static const Color warning = Color(0xFFA16207);
+  static const Color danger = Color(0xFFC93B3B);
+  static const Color info = Color(0xFF2B5B84);
 
-  // Pitch & Court Surfaces
-  static const Color pitchGrassDark = Color(0xFF15803D);
-  static const Color pitchGrassLight = Color(0xFF16A34A);
-  static const Color courtHardwoodDark = Color(0xFFB45309);
-  static const Color courtHardwoodLight = Color(0xFFD97706);
+  // Pitch & Court Moments
+  static const Color pitchGrassDark = Color(0xFF25683C);
+  static const Color pitchGrassLight = Color(0xFF2C7A47);
+  static const Color courtHardwoodDark = Color(0xFFA8723E);
+  static const Color courtHardwoodLight = Color(0xFFC68B53);
 
-  // Category Accent Colors
-  static const Color football = Color(0xFF10B981);
-  static const Color basketball = Color(0xFFF97316);
-  static const Color tennis = Color(0xFF84CC16);
-  static const Color boardGame = Color(0xFF8B5CF6);
-  static const Color esports = Color(0xFF3B82F6);
-  static const Color social = Color(0xFFEC4899);
+  // Toned Category Markers
+  static const Color football = Color(0xFF16804A);
+  static const Color basketball = Color(0xFFC84B24);
+  static const Color tennis = Color(0xFF4D7C0F);
+  static const Color boardGame = Color(0xFF78553A);
+  static const Color esports = Color(0xFF2B5B84);
+  static const Color social = Color(0xFFA16207);
 }
