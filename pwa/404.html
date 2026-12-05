@@ -779,7 +779,7 @@ function viewDetail(){const e=getEv(state.detail.id);if(!e){state.detail=null;re
  const u=state.user,c=CAT(e.cat),h=U(e.host),cnt=confirmed(e).length,l=left(e),past=isPast(e),tab=state.detail.tab;
  const st=e.status==='COMPLETED'||past?'<span class="pill p-grey">Tamamlandı</span>':e.status==='FULL'?'<span class="pill p-dark">Dolu</span>':l<=2?'<span class="pill p-orange">Son '+l+' kişi</span>':'<span class="pill p-dark">Açık</span>';
  let x='<div id="scroller" class="scroller nohead"><div class="hero bg-'+e.cat+'"><div class="hero-nav"><button class="round" data-action="back">'+I('back',22,2.2)+'</button><div style="display:flex;gap:8px">'+(e.host!==u?'<button class="round" title="Şikayet et" data-action="report" data-id="'+e.id+'">'+I('flag',18,2.1)+'</button>':'')+'<button class="round" data-action="share" data-id="'+e.id+'">'+I('share',20,2.1)+'</button></div></div><div class="hero-text"><div class="wrap"><span class="pill p-lime">'+c.label+'</span>'+(formatLabel(e)?'<span class="pill p-dark">'+esc(formatLabel(e))+'</span>':'')+st+(e.recurring?'<span class="pill p-dark">'+I('repeat',12,2.2)+'Haftalık seri</span>':'')+(e.sos?'<span class="pill p-orange">'+I('zap',12,2.2)+'SOS Açık</span>':'')+(e.approval?'<span class="pill p-dark">'+I('lock',12,2.2)+'Kaptan onaylı</span>':'')+'</div><h1>'+esc(e.title)+'</h1></div></div><div class="sheetup">';
- x+='<div class="infogrid"><div class="info"><span class="ic">'+I('calendar',18)+'</span><div><b>'+dayLabel(e.start)+', '+hm(e.start)+'</b><span>'+e.dur+' dk · '+relT(e)+'</span></div></div><div class="info"><span class="ic">'+I(e.online?'globe':'pin',18)+'</span><div><b>'+esc(e.online?'Online':e.district)+'</b><span>'+esc(e.online?e.venue:e.venue+' · '+km(e))+'</span></div></div><div class="info"><span class="ic">'+I('wallet',18)+'</span><div><b>'+money(e.price)+'</b><span>'+(e.price>0?(e.payMethod==='iban'?'Kişi başı · IBAN':'Kişi başı · elden'):'Ödeme yok')+'</span></div></div><div class="info"><span class="ic">'+I(e.weather?e.weather.ic:'target',18)+'</span><div><b>'+(e.weather?esc(e.weather.t):esc(e.meta.rank||'—'))+'</b><span>'+(e.weather?'Hava tahmini':'Rank aralığı')+'</span></div></div></div>';
+ x+=(e.weatherWarn?'<div class="card" style="margin:0 20px 12px;background:#FFF7E6;border-color:#F3DFB4"><div class="row">'+I('cloud',18)+'<div><b style="font-size:13.5px;color:#8F5E00">Hava Durumu Uyarısı</b><div class="cap" style="color:#8F5E00">'+esc(e.weatherWarn)+'</div></div></div></div>':'');x+='<div class="infogrid"><div class="info"><span class="ic">'+I('calendar',18)+'</span><div><b>'+dayLabel(e.start)+', '+hm(e.start)+'</b><span>'+e.dur+' dk · '+relT(e)+'</span></div></div><div class="info"><span class="ic">'+I(e.online?'globe':'pin',18)+'</span><div><b>'+esc(e.online?'Online':e.district)+'</b><span>'+esc(e.online?e.venue:e.venue+' · '+km(e))+'</span></div></div><div class="info"><span class="ic">'+I('wallet',18)+'</span><div><b>'+money(e.price)+'</b><span>'+(e.price>0?(e.payMethod==='iban'?'Kişi başı · IBAN':'Kişi başı · elden'):'Ödeme yok')+'</span></div></div><div class="info"><span class="ic">'+I(e.weather?e.weather.ic:'target',18)+'</span><div><b>'+(e.weather?esc(e.weather.t):esc(e.meta.rank||'—'))+'</b><span>'+(e.weather?'Hava tahmini':'Rank aralığı')+'</span></div></div></div>';
  x+='<div class="card"><div class="row">'+uav(e.host,44)+'<div style="flex:1;min-width:0"><div class="cap">Kaptan</div><b style="font-size:15px">'+esc(h.name)+'</b><div class="cap">'+h.played+' etkinlik · '+h.hosted+' organizasyon</div></div>'+relChip(h.score,14)+'</div>'+(e.desc?'<p class="desc">'+esc(e.desc)+'</p>':'')+
   '<div class="wrap" style="margin-top:12px">'+(needText(e)?'<span class="pill p-lime">Aranan: '+needText(e)+'</span>':'')+(e.meta.level?'<span class="pill p-grey">Seviye: '+esc(e.meta.level)+'</span>':'')+(e.meta.game&&e.cat!=='esports'?'<span class="pill p-grey">'+esc(e.meta.game)+'</span>':'')+(e.meta.game&&e.cat==='esports'?'<span class="pill p-grey">'+esc(e.meta.game)+' · '+esc(e.meta.platform||'PC')+'</span>':'')+(e.meta.surface?'<span class="pill p-grey">Zemin: '+esc(e.meta.surface)+'</span>':'')+'</div>'+
   '<div class="between" style="margin-top:14px"><b style="font-size:14px">'+cnt+'/'+e.max+' kadroda</b><span class="cap">'+(l>0?l+' yer kaldı':'Dolu')+(waitlist(e).length?' · '+waitlist(e).length+' yedek':'')+'</span></div><div class="bar '+(l<=2&&!past?'hot':'')+'" style="margin-top:8px"><i style="width:'+Math.min(100,cnt/e.max*100)+'%"></i></div>'+
@@ -799,6 +799,7 @@ function pitchHTML(e){const F=formation(e);if(!F)return '';const u=state.user,bb
  const ca=confirmed(e).filter(p=>p.team==='A').length,cb=confirmed(e).filter(p=>p.team==='B').length;
  return '<div class="teams"><span><i style="background:#0E1116"></i>Takım B · Beyaz yelek '+cb+'/'+F.length+'</span></div><div class="pitch '+(bb?'court':'')+'">'+mk+s+'</div><div class="teams" style="margin:10px 0 0"><span><i style="background:#0E1116;box-shadow:inset 0 0 0 3px #C6F432"></i>Takım A · Siyah yelek '+ca+'/'+F.length+'</span></div>';}
 function tabKadro(e){const u=state.user,host=e.host===u,past=isPast(e),F=formation(e),mp=myPart(e);let x='';
+ if(mp&&mp.join==='CONFIRMED'&&!past){const myEta=mp.eta||'';x+='<div class="card" style="padding:12px 14px"><div class="between" style="margin-bottom:8px"><span style="font-size:13px;font-weight:800">Durumunu ekibe bildir</span>'+(myEta?'<span class="pill p-lime">'+esc(myEta)+'</span>':'<span class="cap">Seçilmedi</span>')+'</div><div class="wrap" style="gap:6px">'+[['Yoldayım','Yoldayım'],['10 dk geç','10 dk gecikeceğim'],['Sahadayım','Sahadayım ✓']].map(o=>'<button class="chip '+(myEta===o[1]?'on':'')+'" style="height:32px;font-size:12px;padding:0 11px" data-action="seteta" data-v="'+o[1]+'">'+o[0]+'</button>').join('')+'</div></div>';}
  if(host&&past&&!e.attDone)x+='<div class="card" style="background:#FFF7E6;border-color:#F3DFB4"><h4>'+I('clipboard',18)+'Yoklama zamanı</h4><p class="desc">Maç bitti. Gelmeyenleri işaretle; gelmeyenin güven puanı <b>15</b> düşer, gelenler <b>+2</b> kazanır.</p><button class="btn btn-dark btn-block" style="margin-top:12px" data-action="attendance">Yoklamayı başlat</button></div>';
  if(e.attDone&&mp&&mp.join==='CONFIRMED'&&mp.attended!==false&&!e.mvp[u])x+='<div class="card" style="background:#F4FBDD;border-color:#DDEFAA"><h4>'+I('star',18)+'Maçın adamı kim?</h4><p class="desc">Oyunu ver, kazanan profiline “Maçın Adamı” rozeti eklensin.</p><button class="btn btn-dark btn-block" style="margin-top:12px" data-action="mvp">Oy ver</button></div>';
  if(e.attDone&&e.mvpWinner)x+='<div class="card"><div class="row">'+uav(e.mvpWinner,40)+'<div style="flex:1"><div class="cap">Maçın adamı (şu ana kadar)</div><b>'+esc(U(e.mvpWinner).name)+'</b></div><span class="pill p-lime">'+I('star',12,2.4)+'MVP</span></div></div>';
@@ -808,7 +809,7 @@ function tabKadro(e){const u=state.user,host=e.host===u,past=isPast(e),F=formati
  if(host&&pending(e).length)x+='<div class="card"><h4>'+I('userplus',18)+'Katılım istekleri <span class="pill p-orange" style="margin-left:auto">'+pending(e).length+'</span></h4>'+pending(e).map(p=>{const pu=U(p.uid);return '<div class="prow">'+av(p,40)+'<div class="grow"><div class="nm">'+esc(pu.name)+'</div><div class="sub">'+esc(posL(p.pos))+' · '+pu.played+' etkinlik · '+relChip(pu.score,12)+'</div>'+(pu.score<75?'<div class="sub" style="color:var(--danger)">'+pu.noshow+' kez gelmedi — dikkat</div>':'')+'</div><button class="btn btn-soft btn-sm" data-action="reject" data-pid="'+p.pid+'">'+I('x',16,2.4)+'</button><button class="btn btn-dark btn-sm" data-action="approve" data-pid="'+p.pid+'">Onayla</button></div>';}).join('')+'</div>';
  if(F){const aAvg=teamPower(e,'A'),bAvg=teamPower(e,'B');x+='<div class="card"><div class="between"><h4>'+I('target',18)+'Saha dizilişi</h4>'+(host&&!past&&confirmed(e).length>=4?'<button class="btn btn-dark btn-sm" data-action="balance">'+I('shuffle',14,2.3)+'Takımları dengele</button>':'<span class="cap">'+(past?'Maç bitti':'Boş slota dokun')+'</span>')+'</div><div class="between" style="margin-top:6px"><span class="cap">Güç dengesi: A <b>'+aAvg+'</b> · B <b>'+bAvg+'</b></span><span class="cap">'+(Math.abs(aAvg-bAvg)<=4?'Dengeli ✓':'Fark '+Math.abs(aAvg-bAvg)+'p')+'</span></div>'+pitchHTML(e)+'</div>';}
  const list=confirmed(e);
- x+='<div class="card"><div class="between"><h4>'+I('users',18)+'Kadro <span class="cap">('+list.length+'/'+e.max+')</span></h4>'+(host&&!past?'<button class="btn btn-soft btn-sm" data-action="guest">'+I('userplus',16)+'Misafir</button>':'')+'</div>'+list.map(p=>{const pu=p.uid?U(p.uid):null;return '<div class="prow">'+av(p,38)+'<div class="grow"><div class="nm">'+esc(pname(p))+(p.uid===e.host?' <span class="pill p-ink" style="height:20px">Kaptan</span>':'')+(p.uid===u?' <span class="pill p-lime" style="height:20px">Sen</span>':'')+'</div><div class="sub">'+esc(posL(p.pos))+(p.team?' · Takım '+p.team:'')+(pu?' · ':' · misafir')+(pu?relChip(pu.score,12):'')+(p.checkedIn?' · <span style="color:var(--ok)">QR ✓</span>':'')+(e.attDone&&p.attended===false?' · <span style="color:var(--danger)">Gelmedi</span>':'')+'</div></div>'+(e.price>0?(p.pay==='VERIFIED'?'<span class="pill p-green">'+I('check',12,3)+'</span>':p.pay==='RECEIPT_UPLOADED'?'<span class="pill p-amber">Dekont</span>':'<span class="pill p-red">Ödenmedi</span>'):'')+(host&&!past&&p.uid!==u?'<button class="btn btn-soft btn-sm" style="padding:0 8px" data-action="removep" data-pid="'+p.pid+'">'+I('x',15,2.4)+'</button>':'')+'</div>';}).join('')+'</div>';
+ x+='<div class="card"><div class="between"><h4>'+I('users',18)+'Kadro <span class="cap">('+list.length+'/'+e.max+')</span></h4>'+(host&&!past?'<button class="btn btn-soft btn-sm" data-action="guest">'+I('userplus',16)+'Misafir</button>':'')+'</div>'+list.map(p=>{const pu=p.uid?U(p.uid):null;return '<div class="prow">'+av(p,38)+'<div class="grow"><div class="nm">'+esc(pname(p))+(p.uid===e.host?' <span class="pill p-ink" style="height:20px">Kaptan</span>':'')+(p.uid===u?' <span class="pill p-lime" style="height:20px">Sen</span>':'')+'</div><div class="sub">'+esc(posL(p.pos))+(p.team?' · Takım '+p.team:'')+(pu?' · ':' · misafir')+(pu?relChip(pu.score,12):'')+(p.eta?' · <span style="color:var(--ok);font-weight:700">'+esc(p.eta)+'</span>':'')+(p.checkedIn?' · <span style="color:var(--ok)">QR ✓</span>':'')+(e.attDone&&p.attended===false?' · <span style="color:var(--danger)">Gelmedi</span>':'')+'</div></div>'+(e.price>0?(p.pay==='VERIFIED'?'<span class="pill p-green">'+I('check',12,3)+'</span>':p.pay==='RECEIPT_UPLOADED'?'<span class="pill p-amber">Dekont</span>':'<span class="pill p-red">Ödenmedi</span>'):'')+(host&&!past&&p.uid!==u?'<button class="btn btn-soft btn-sm" style="padding:0 8px" data-action="removep" data-pid="'+p.pid+'">'+I('x',15,2.4)+'</button>':'')+'</div>';}).join('')+'</div>';
  if(waitlist(e).length)x+='<div class="card"><h4>'+I('clock',18)+'Yedek liste</h4><p class="cap" style="margin-top:4px">Biri ayrılırsa sıradaki otomatik kadroya alınır.</p>'+waitlist(e).map((p,i)=>'<div class="prow"><b style="width:18px">'+(i+1)+'</b>'+av(p,34)+'<div class="grow"><div class="nm">'+esc(pname(p))+'</div><div class="sub">'+esc(posL(p.pos))+'</div></div></div>').join('')+'</div>';
  if(mp&&mp.join==='PENDING')x+='<div class="card" style="background:#FFF7E6;border-color:#F3DFB4"><h4>'+I('clock',18)+'İsteğin kaptanda</h4><p class="desc">'+esc(first(U(e.host).name))+' onayladığında bildirim alacaksın.</p></div>';
  return x+'<div style="height:12px"></div>';}
@@ -830,9 +831,9 @@ function tabOdeme(e){const u=state.user,host=e.host===u,mp=myPart(e);
 function canChat(e){const mp=myPart(e);return e.host===state.user||(mp&&mp.join==='CONFIRMED');}
 function tabSohbet(e){if(!canChat(e))return '<div class="card"><div class="lock"><div class="li">'+I('lock',26,2.2)+'</div><b style="font-size:16px">Sohbet kadroya özel</b><p class="desc" style="margin-top:4px">Etkinliğe katıldığında ekiple anlık mesajlaşabilirsin.</p></div></div>';
  const u=state.user;let last=null;
- let x='<div class="pad between" style="margin-top:14px"><span class="live"><i></i>Canlı · '+confirmed(e).filter(p=>p.uid).length+' kişi</span><span class="cap">Sadece kadrodakiler görür</span></div><div class="chat">';
+ let x='<div class="pad between" style="margin-top:14px"><span class="live"><i></i>Canlı · '+confirmed(e).filter(p=>p.uid).length+' kişi</span><button class="btn btn-soft btn-sm" style="height:30px;font-size:12px;padding:0 10px" data-action="openpoll">'+I('list',13,2.3)+'Anket aç</button></div>'+renderChatPolls(e)+'<div class="chat">';
  if(!e.msgs.length)x+='<div class="empty" style="padding:30px 10px">İlk mesajı sen yaz. Örn: “Topu kim getiriyor?”</div>';
- e.msgs.filter(m=>!state.blocked.includes(m.uid)).forEach(m=>{const mine=m.uid===u,cont=last===m.uid;last=m.uid;const su=U(m.uid)||{name:'Silinmiş Kullanıcı',color:'#6A6E75'};
+ e.msgs.filter(m=>!state.blocked.includes(m.uid)&&!String(m.text||'').startsWith('[ANKET]:')&&!String(m.text||'').startsWith('[OY]:')).forEach(m=>{const mine=m.uid===u,cont=last===m.uid;last=m.uid;const su=U(m.uid)||{name:'Silinmiş Kullanıcı',color:'#6A6E75'};
   x+='<div class="msg '+(mine?'mine':'')+'" style="'+(cont?'margin-top:2px':'')+'">'+(mine?'':(cont?'<span style="width:30px;flex:none"></span>':uav(m.uid,30)))+'<div class="bub">'+(!mine&&!cont?'<div class="who" style="color:'+su.color+'">'+esc(su.name)+(m.uid===e.host?' · Kaptan':'')+'</div>':'')+esc(m.text)+'<div class="tm">'+hm(new Date(m.t))+'</div></div></div>';});
  return x+'</div><div style="height:16px"></div>';}
 function detailCTA(e){const u=state.user,host=e.host===u,mp=myPart(e),past=isPast(e),l=left(e),tab=state.detail.tab;
@@ -944,6 +945,7 @@ const SHEETS={
    '<button class="btn btn-dark btn-block" style="margin-top:14px" '+(state.authBusy?'disabled':'')+' data-action="authok">'+(state.authBusy?'Kaydediliyor…':'Üye Ol ve Başla')+'</button>'
   :'<button class="btn btn-dark btn-block" style="margin-top:18px" '+(state.authBusy?'disabled':'')+' data-action="authlogin">'+(state.authBusy?'Giriş yapılıyor…':'Giriş Yap')+'</button>');},
  editprofile(s){return '<h3>Profili düzenle</h3><p class="lead">İlçen, mevkin ve varsa IBAN bilgin etkinlik oluştururken otomatik doldurulur.</p><div class="sl">Ad Soyad</div><input class="input" data-bind="s.name" value="'+esc(s.name||'')+'"><div class="sl">İlçen</div><div class="hscroll chips" style="padding:0 0 6px" data-keep="epdist">'+Object.keys(DISTRICTS).map(d=>'<button class="chip '+(s.district===d?'on':'')+'" data-action="epdist" data-v="'+d+'">'+d+'</button>').join('')+'</div><div class="sl">Futbol mevkisi</div><div class="wrap">'+['GK','DEF','MID','FWD'].map(p=>'<button class="chip '+(s.fpos===p?'on':'')+'" data-action="eppos" data-v="'+p+'">'+posL(p)+'</button>').join('')+'</div><div class="sl">Varsayılan IBAN (isteğe bağlı)</div><input class="input" style="font-family:ui-monospace,Menlo,monospace" data-bind="s.iban" placeholder="TR00 0000 0000 0000 0000 0000 00" value="'+esc(s.iban||'')+'"><button class="btn btn-dark btn-block" style="margin-top:16px" data-action="epsave">Kaydet</button>';},
+ poll(s){return '<h3>Sohbet anketi aç</h3><p class="lead">Kadro hızlıca oylasın, karar anında netleşsin.</p><div class="sl">Hazır şablonlar</div><div class="wrap"><button class="chip" data-action="pollpreset" data-v="forma">Forma rengi?</button><button class="chip" data-action="pollpreset" data-v="haftaya">Haftaya aynı saat?</button><button class="chip" data-action="pollpreset" data-v="servis">Araç / ulaşım?</button></div><div class="sl">Soru</div><input class="input" data-bind="s.q" placeholder="Örn. Hangi renk giyelim?" value="'+esc(s.q||'')+'"><div class="sl">Seçenek 1</div><input class="input" data-bind="s.o1" placeholder="Örn. Siyah" value="'+esc(s.o1||'')+'"><div class="sl">Seçenek 2</div><input class="input" data-bind="s.o2" placeholder="Örn. Beyaz" value="'+esc(s.o2||'')+'"><div class="sl">Seçenek 3 (isteğe bağlı)</div><input class="input" data-bind="s.o3" placeholder="İsteğe bağlı" value="'+esc(s.o3||'')+'"><button class="btn btn-dark btn-block" style="margin-top:16px" data-action="pollsave">Anketi yayınla</button>';},
  legal(){return '<h3>KVKK &amp; Kullanım Koşulları</h3><p class="lead">6698 sayılı KVKK aydınlatma özeti ve platform kuralları.</p><div class="card" style="margin:12px 0 0"><div class="kv" style="border:0"><span>1. Ödeme Aracılığı Yoktur</span><b>Ortak masraf takibi</b></div><p class="desc" style="font-size:12.5px">Toplan &amp; Oyna ödeme kuruluşu veya elektronik para şirketi değildir. Kişi başı tutarlar yalnızca saha/mekan ortak gider paylaşımı bilgilendirmesidir.</p><div class="kv" style="margin-top:10px"><span>2. IBAN &amp; Dekont Gizliliği</span><b>Sadece kadro/kaptan</b></div><p class="desc" style="font-size:12.5px">Tam IBAN yalnızca kadroya kabul edilen katılımcılara açılır. Dekont görsellerini sadece etkinlik kaptanı görür ve etkinlikten 7 gün sonra otomatik silinir.</p><div class="kv" style="margin-top:10px"><span>3. Online / E-Spor Odaları</span><b>Tamamen ücretsiz</b></div><p class="desc" style="font-size:12.5px">Dijital ve online etkinliklerde ücret veya IBAN talep edilemez.</p><div class="kv" style="margin-top:10px"><span>4. Veri Silme Hakkı</span><b>Anında silme</b></div><p class="desc" style="font-size:12.5px">Profil → Hesabımı Sil adımıyla tüm kişisel verilerinizi kalıcı olarak silebilirsiniz.</p></div><button class="btn btn-dark btn-block" style="margin-top:16px" data-action="close-sheet">Kapat</button>';},
  blockedlist(){return '<h3>Engellenen kullanıcılar</h3><p class="lead">Engellediğin kişilerin sohbet mesajlarını görmezsin ve oyuncu aramasında karşına çıkmazlar.</p><div style="margin-top:10px">'+(state.blocked.length?state.blocked.map(uid=>'<div class="prow">'+uav(uid,36)+'<div class="grow"><div class="nm">'+esc(U(uid)?U(uid).name:uid)+'</div></div><button class="btn btn-soft btn-sm" data-action="blocku" data-uid="'+uid+'">Engeli kaldır</button></div>').join(''):'<div class="empty" style="padding:22px">Engellediğin kullanıcı yok.</div>')+'</div>';},
  delacc(){return '<h3 style="color:var(--danger)">'+I('trash',20,2.2)+' Hesabımı kalıcı sil</h3><p class="lead">Profilin, katılımların ve sohbet geçmişin kalıcı olarak silinir; yönettiğin açık etkinlikler iptal edilir. Bu işlem geri alınamaz.</p><div style="display:flex;gap:10px;margin-top:18px"><button class="btn btn-ghost" style="flex:1" data-action="close-sheet">Vazgeç</button><button class="btn btn-danger" style="flex:1" data-action="delaccok">Evet, kalıcı sil</button></div>';},
@@ -1157,6 +1159,52 @@ const A={
   if(s.iban&&s.iban.trim()){u.iban=s.iban.trim();try{localStorage.setItem('topla_iban_'+u.id,u.iban);}catch(_){}}
   if(SB&&isUuid(state.user))await SB.from('profiles').update({full_name:nm,district:s.district,preferred_positions:u.pos}).eq('id',state.user);
   closeSheet();render();toast('Profil güncellendi','check');
+ },
+ async seteta(d){
+  const e=cur(),mp=myPart(e);if(!mp)return;
+  const val=d.v;
+  mp.eta=mp.eta===val?'':val;
+  render();
+  if(mp.eta){
+   toast('Durumun bildirildi: '+mp.eta,'check');
+   if(SB&&isUuid(e.id)&&isUuid(state.user)){
+    const msgTxt=mp.eta==='Yoldayım'?'📍 Yoldayım, birazdan oradayım!':mp.eta==='10 dk gecikeceğim'?'⏱️ Trafikten dolayı ~10 dk gecikeceğim.':'✅ Sahadayım!';
+    await SB.from('event_messages').insert({event_id:e.id,sender_id:state.user,content:msgTxt});
+   }
+  }
+ },
+ openpoll(){if(!requireAuth())return;openSheet('poll',{q:'',o1:'',o2:'',o3:''});},
+ pollpreset(d){
+  const s=state.sheet;
+  if(d.v==='forma'){s.q='Forma rengi ne olsun?';s.o1='Siyah / Koyu';s.o2='Beyaz / Açık';s.o3='';}
+  else if(d.v==='haftaya'){s.q='Haftaya aynı gün ve saatte oynayalım mı?';s.o1='Evet, aynı saat';s.o2='Başka gün bakalım';s.o3='';}
+  else{s.q='Maça nasıl gidiyoruz?';s.o1='Kendi aracımla (yer var)';s.o2='Toplu taşıma / Yürüme';s.o3='Araca katılabilirim';}
+  renderSheet();
+ },
+ async pollsave(){
+  const e=cur(),s=state.sheet,q=(s.q||'').trim();
+  const opts=[s.o1,s.o2,s.o3].map(x=>String(x||'').trim()).filter(Boolean);
+  if(!q||opts.length<2){toast('Soru ve en az 2 seçenek gir','info');return;}
+  const poll={id:'pl-'+rid(),q,opts,by:state.user};
+  const raw='[ANKET]:'+JSON.stringify(poll);
+  if(SB&&isUuid(e.id)&&isUuid(state.user)){
+   const {data}=await SB.from('event_messages').insert({event_id:e.id,sender_id:state.user,content:raw}).select('*').single();
+   if(data&&!e.msgs.some(x=>x.id===data.id))e.msgs.push({id:data.id,uid:data.sender_id,text:data.content,t:new Date(data.created_at).getTime()});
+  }else{
+   e.msgs.push({uid:state.user,text:raw,t:now()});
+  }
+  closeSheet();render({top:false});toast('Anket sohbete eklendi','check');
+ },
+ async pollvote(d){
+  const e=cur();if(!e||!state.user)return;
+  const raw='[OY]:'+JSON.stringify({pid:d.pid,opt:Number(d.opt)});
+  if(SB&&isUuid(e.id)&&isUuid(state.user)){
+   const {data}=await SB.from('event_messages').insert({event_id:e.id,sender_id:state.user,content:raw}).select('*').single();
+   if(data&&!e.msgs.some(x=>x.id===data.id))e.msgs.push({id:data.id,uid:data.sender_id,text:data.content,t:new Date(data.created_at).getTime()});
+  }else{
+   e.msgs.push({uid:state.user,text:raw,t:now()});
+  }
+  render();
  },
  async authlogin(){
   const s=state.sheet,em=(s.email||'').trim(),pw=s.pass||'';
@@ -1445,9 +1493,58 @@ async function loadLiveMessages(evId){
  }).subscribe();
 }
 
+function renderChatPolls(e){
+ const polls=[],votes={};
+ (e.msgs||[]).forEach(m=>{
+  const t=String(m.text||'');
+  if(t.startsWith('[ANKET]:')){try{polls.push(JSON.parse(t.slice(8)));}catch(_){}}
+  else if(t.startsWith('[OY]:')){try{const v=JSON.parse(t.slice(5));if(v.pid)(votes[v.pid]=votes[v.pid]||{})[m.uid]=v.opt;}catch(_){}}
+ });
+ if(!polls.length)return '';
+ return '<div style="padding:10px 20px 0;display:flex;flex-direction:column;gap:10px">'+polls.map(pl=>{
+  const pv=votes[pl.id]||{};const tot=Object.keys(pv).length;const myVote=pv[state.user];
+  return '<div class="card" style="margin:0;padding:14px"><div class="between" style="margin-bottom:8px"><b style="font-size:14px">📊 '+esc(pl.q)+'</b><span class="cap">'+tot+' oy</span></div><div style="display:flex;flex-direction:column;gap:6px">'+pl.opts.map((op,idx)=>{
+   const cnt=Object.values(pv).filter(v=>v===idx).length;
+   const pct=tot?Math.round(cnt/tot*100):0;
+   const on=myVote===idx;
+   return '<button data-action="pollvote" data-pid="'+pl.id+'" data-opt="'+idx+'" style="position:relative;overflow:hidden;border:1px solid '+(on?'var(--ink)':'var(--border)')+';border-radius:12px;padding:9px 12px;background:#fff;text-align:left"><span style="position:absolute;left:0;top:0;bottom:0;width:'+pct+'%;background:'+(on?'rgba(198,244,50,.45)':'#F1F0EB')+'"></span><span class="between" style="position:relative;font-size:13px;font-weight:'+(on?'800':'600')+'"><span>'+(on?'✓ ':'')+esc(op)+'</span><span>'+cnt+' ('+pct+'%)</span></span></button>';
+  }).join('')+'</div></div>';
+ }).join('')+'</div>';
+}
+
+const _wxCache={};
+async function fetchRealWeather(e){
+ if(!e||e.online||e.lat==null||e.lng==null||isPast(e))return;
+ const d=e.start;
+ const key=e.lat.toFixed(2)+','+e.lng.toFixed(2)+','+d.toISOString().slice(0,13);
+ if(_wxCache[key]){Object.assign(e,_wxCache[key]);return;}
+ try{
+  const res=await fetch('https://api.open-meteo.com/v1/forecast?latitude='+e.lat+'&longitude='+e.lng+'&hourly=temperature_2m,weather_code,precipitation_probability&timezone=auto&forecast_days=7');
+  if(!res.ok)return;
+  const j=await res.json();
+  if(!j.hourly||!j.hourly.time)return;
+  const targetIso=new Date(d.getTime()-d.getTimezoneOffset()*60000).toISOString().slice(0,13);
+  let idx=j.hourly.time.findIndex(t=>t.startsWith(targetIso));
+  if(idx<0)idx=0;
+  const temp=Math.round(j.hourly.temperature_2m[idx]);
+  const code=j.hourly.weather_code[idx];
+  const prob=j.hourly.precipitation_probability?j.hourly.precipitation_probability[idx]:0;
+  const night=d.getHours()>=19||d.getHours()<6;
+  let ic=night?'moon':'sun',lbl='Açık';
+  if(code>=95){ic='cloud';lbl='Fırtınalı';}
+  else if(code>=51){ic='cloud';lbl='Yağmurlu';}
+  else if(code>=1&&code<=3){ic='cloud';lbl='Parçalı';}
+  const warn=(prob>=40||code>=51)?'Maç saatinde yağış ihtimali %'+prob+' — kaymaz taban / yağmurluk önerilir.':'';
+  const patch={weather:{ic,t:temp+'° '+lbl},weatherWarn:warn};
+  _wxCache[key]=patch;
+  Object.assign(e,patch);
+  if(state.detail&&state.detail.id===e.id)render();
+ }catch(_){}
+}
+
 // Override key actions to persist to Live Supabase when authenticated with UUID
 const _origOpen=A.open;
-A.open=function(d){_origOpen(d);if(d.tab==='sohbet'&&isUuid(d.id))loadLiveMessages(d.id);};
+A.open=function(d){_origOpen(d);if(d.tab==='sohbet'&&isUuid(d.id))loadLiveMessages(d.id);const ev=getEv(d.id);if(ev)fetchRealWeather(ev);};
 const _origDtab=A.dtab;
 A.dtab=function(d){_origDtab(d);if(d.v==='sohbet'&&state.detail&&isUuid(state.detail.id))loadLiveMessages(state.detail.id);};
 
