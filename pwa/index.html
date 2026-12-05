@@ -1114,14 +1114,14 @@ function viewCreate(){const c=state.create,s=c.step;let x='<div id="scroller" cl
  else if(s===4){const k=CAT(c.cat),st=cStart(c);
   x+='<div class="wiz-h"><h1>Son kontrol</h1><p>Yayınladığında yakınındaki oyuncular görecek.</p></div><div class="preview"><div class="cover bg-'+c.cat+'"><span class="pill p-lime">'+k.label+'</span>'+(c.format?'<span class="pill p-dark">'+esc(c.format)+'</span>':'')+'</div><div class="body"><h3>'+esc(c.title.trim()||autoTitle(c))+'</h3>'+
   [['Tarih',dayLabel(st)+', '+hm(st)+' · '+c.dur+' dk'],['Yer',c.online?(c.venue||'Discord')+' (online)':(c.venue||'—')+', '+c.district],['Kontenjan','1/'+c.max+' (sen dahil)'],['Aranan',c.needed.length?c.needed.map(posL).join(', '):'—'],['Seviye',c.level],['Ücret',c.price>0?money(Number(c.price))+' · '+(c.pay==='iban'?'IBAN':'elden'):'Ücretsiz'],['Katılım',c.approval?'Kaptan onaylı':'Otomatik']].map(r=>'<div class="kv"><span>'+r[0]+'</span><b>'+esc(r[1])+'</b></div>').join('')+'</div></div>';}
- else{const e=getEv(c.createdId);x+='<div class="success"><div class="ok">'+I('check',44,3)+'</div><h1>Etkinlik yayında</h1><p>Şimdi ekibini topla. Linke tıklayan arkadaşın uygulama olmadan da detayları görür.</p></div><div class="linkbox">'+I('link',18)+'<code>sametoymak99.github.io/TOPLAN-OYNA/?e='+e.invite+'</code><button class="btn btn-dark btn-sm" data-action="copylink" data-id="'+e.id+'">Kopyala</button></div><div class="wa"><div class="h">'+WA_SVG+'WhatsApp önizlemesi</div><div class="b">'+esc(summary(e))+'</div></div>';}
+ else{const e=getEv(c.createdId);x+='<div class="success"><div class="ok">'+I('check',44,3)+'</div><h1>Etkinlik yayında</h1><p>Şimdi ekibini topla. Linke tıklayan arkadaşın uygulama olmadan da detayları görür.</p></div><div class="linkbox">'+I('link',18)+'<code>sametoymak99.github.io/TOPLA/?e='+e.invite+'</code><button class="btn btn-dark btn-sm" data-action="copylink" data-id="'+e.id+'">Kopyala</button></div><div class="wa"><div class="h">'+WA_SVG+'WhatsApp önizlemesi</div><div class="b">'+esc(summary(e))+'</div></div>';}
  x+='</div>';
  const can=s===1?!!c.cat:true;
  if(s<4)x+='<div class="cta"><button class="btn btn-dark btn-block" data-action="cnext" '+(can?'':'disabled')+'>'+(s===1&&!c.cat?'Bir kategori seç':'Devam')+I('chev',18,2.4)+'</button></div>';
  else if(s===4)x+='<div class="cta"><button class="btn btn-ghost" data-action="cback">Düzenle</button><button class="btn btn-primary" style="flex:1" data-action="publish">'+I('check',18,2.6)+'Yayınla</button></div>';
  else{const e=getEv(c.createdId);x+='<div class="cta"><a class="btn btn-wa" style="flex:1;text-decoration:none" target="_blank" rel="noopener" href="https://wa.me/?text='+encodeURIComponent(summary(e))+'">'+WA_SVG+'WhatsApp\'ta paylaş</a><button class="btn btn-dark" data-action="cgo">Etkinliğe git</button></div>';}
  return x;}
-function summary(e){const c=CAT(e.cat);return '*'+e.title+'*\n'+c.label+(e.meta.format?' · '+e.meta.format:'')+'\nTarih: '+dayLabel(e.start)+' '+hm(e.start)+' ('+e.dur+' dk)\nYer: '+(e.online?e.venue:e.venue+', '+e.district)+'\nKadro: '+confirmed(e).length+'/'+e.max+(needText(e)?' — Aranan: '+needText(e):'')+'\nÜcret: '+(e.price>0?money(e.price)+' / kişi ('+(e.payMethod==='iban'?'IBAN':'elden')+')':'Ücretsiz')+'\n\nKatıl: https://sametoymak99.github.io/TOPLAN-OYNA/?e='+e.invite;}
+function summary(e){const c=CAT(e.cat);return '*'+e.title+'*\n'+c.label+(e.meta.format?' · '+e.meta.format:'')+'\nTarih: '+dayLabel(e.start)+' '+hm(e.start)+' ('+e.dur+' dk)\nYer: '+(e.online?e.venue:e.venue+', '+e.district)+'\nKadro: '+confirmed(e).length+'/'+e.max+(needText(e)?' — Aranan: '+needText(e):'')+'\nÜcret: '+(e.price>0?money(e.price)+' / kişi ('+(e.payMethod==='iban'?'IBAN':'elden')+')':'Ücretsiz')+'\n\nKatıl: https://sametoymak99.github.io/TOPLA/?e='+e.invite;}
 
 /* ---------- sheets ---------- */
 const SHEETS={
@@ -1145,7 +1145,7 @@ const SHEETS={
  attres(s){return '<h3>Yoklama kaydedildi</h3><p class="lead">Güven puanları güncellendi.</p><div style="margin-top:10px">'+s.res.map(r=>'<div class="att">'+r.av+'<div class="grow"><div style="font-weight:500">'+esc(r.name)+'</div><div class="cap">'+(r.guest?'Misafir':r.came?'Geldi':'Gelmedi')+'</div></div>'+(r.guest?'':'<b style="color:'+(r.came?'var(--ok)':'var(--danger)')+'">'+r.before+' → '+r.after+'</b>')+'</div>').join('')+'</div><button class="btn btn-primary btn-block" style="margin-top:16px" data-action="mvp">'+I('star',18,2.2)+'Maçın adamını seç</button>';},
  mvp(s){const e=getEv(state.detail.id);const c=confirmed(e).filter(p=>p.uid&&p.uid!==state.user&&p.attended!==false);return '<h3>Maçın adamı</h3><p class="lead">Bir oyuncuya oy ver.</p><div style="margin-top:10px">'+c.map(p=>'<button class="acc" data-action="mvpsel" data-uid="'+p.uid+'">'+av(p,38)+'<span><b>'+esc(pname(p))+'</b><br><span class="cap">'+esc(posL(p.pos))+'</span></span><span class="radio '+(s.sel===p.uid?'on':'')+'">'+(s.sel===p.uid?I('check',12,3.2):'')+'</span></button>').join('')+'</div><button class="btn btn-dark btn-block" style="margin-top:14px" data-action="mvpvote" '+(s.sel?'':'disabled')+'>Oyu gönder</button>';},
  share(s){const e=getEv(s.id);const favs=state.favPlayers.filter(uid=>USERS[uid]&&!e.parts.some(p=>p.uid===uid&&p.join!=='CANCELLED'));
-  return '<h3>Ekibi topla</h3><p class="lead">Linke tıklayan arkadaşın etkinliği görür, tek dokunuşla katılır.</p><div class="linkbox" style="margin:14px 0 0">'+I('link',18)+'<code>sametoymak99.github.io/TOPLAN-OYNA/?e='+e.invite+'</code><button class="btn btn-dark btn-sm" data-action="copylink" data-id="'+e.id+'">Kopyala</button></div>'+
+  return '<h3>Ekibi topla</h3><p class="lead">Linke tıklayan arkadaşın etkinliği görür, tek dokunuşla katılır.</p><div class="linkbox" style="margin:14px 0 0">'+I('link',18)+'<code>sametoymak99.github.io/TOPLA/?e='+e.invite+'</code><button class="btn btn-dark btn-sm" data-action="copylink" data-id="'+e.id+'">Kopyala</button></div>'+
   (favs.length?'<div class="sl">Ekibimden hızlı davet et</div><div class="wrap">'+favs.map(uid=>'<button class="chip" data-action="invsend" data-uid="'+uid+'" data-id="'+e.id+'">'+I('send',13,2.2)+esc(first(U(uid).name))+'</button>').join('')+'</div>':'')+
   '<div class="wa" style="margin:12px 0 0"><div class="h">'+WA_SVG+'Mesaj önizlemesi</div><div class="b">'+esc(summary(e))+'</div></div>'+
   '<div style="display:flex;gap:10px;margin-top:14px"><button class="btn btn-ghost" style="flex:1" data-action="copysum" data-id="'+e.id+'">'+I('copy',18)+'Metni kopyala</button><a class="btn btn-wa" style="flex:1;text-decoration:none" target="_blank" rel="noopener" href="https://wa.me/?text='+encodeURIComponent(summary(e))+'">'+WA_SVG+'WhatsApp</a></div>'+
@@ -1242,7 +1242,7 @@ const A={
  report(d){openSheet('report',{id:d.id,reason:'suspicious_iban',note:''});},
  repsel(d){state.sheet.reason=d.v;renderSheet();},
  repsend(){closeSheet();toast('Bildirimin alındı — güvenlik ekibi inceleyecek','shieldcheck');},
- copylink(d){copyText('https://sametoymak99.github.io/TOPLAN-OYNA/?e='+getEv(d.id).invite,'Davet linki kopyalandı');},
+ copylink(d){copyText('https://sametoymak99.github.io/TOPLA/?e='+getEv(d.id).invite,'Davet linki kopyalandı');},
  copysum(d){copyText(summary(getEv(d.id)),'Mesaj kopyalandı');},
  upload(d){pendingUpload=d.id;document.getElementById('file').click();},
  demoreceipt(d){const e=getEv(d.id),mp=myPart(e);mp.pay='RECEIPT_UPLOADED';mp.receipt=null;notify(e.host,'upload','<b>'+esc(first(me().name))+'</b> '+esc(e.title)+' için dekont yükledi.',e.id,'odeme');toast('Dekont yüklendi — kaptan onayı bekleniyor','upload');render();
@@ -1362,7 +1362,7 @@ const A={
   });
   rrect(80,1640,920,140,36,'#C6F432');
   x.fillStyle='#0E1116';x.font='800 32px sans-serif';x.fillText('HEMEN KATILMA LİNKİ',130,1695);
-  x.font='bold 30px monospace';x.fillText('sametoymak99.github.io/TOPLAN-OYNA/?e='+e.invite,130,1744);
+  x.font='bold 30px monospace';x.fillText('sametoymak99.github.io/TOPLA/?e='+e.invite,130,1744);
   cv.toBlob(async blob=>{
    if(!blob)return;
    const file=new File([blob],'toplan-oyna-'+e.invite.toLowerCase()+'.png',{type:'image/png'});

@@ -3,7 +3,7 @@
   <h1>Toplan &amp; Oyna ⚽🏀🎲🎮</h1>
   <p><strong>Sosyal &amp; Rekabetçi Etkinlik Organizasyon Platformu</strong></p>
   <p>
-    <a href="https://sametoymak99.github.io/TOPLAN-OYNA/">
+    <a href="https://sametoymak99.github.io/TOPLA/">
       <strong>🌐 Canlı Web Uygulamasını Aç (PWA)</strong>
     </a>
   </p>
@@ -13,7 +13,7 @@
 
 **Toplan & Oyna**, kullanıcıların çevrelerindeki spor müsabakaları (halı saha, basketbol, tenis), kutu oyunu buluşmaları, e-spor turnuvaları ve sosyal aktiviteleri tek platformdan organize etmesini; eksik oyuncuları bulmasını ve kadro/ödeme/yoklama takibini kaos yaşamadan yönetmesini sağlayan canlı web uygulaması (PWA) ve Flutter projesidir.
 
-- **Canlı Web (PWA):** https://sametoymak99.github.io/TOPLAN-OYNA/
+- **Canlı Web (PWA):** https://sametoymak99.github.io/TOPLA/
 - **Teknoloji Yığını:** Mobil Odaklı Web PWA (`pwa/`) + Flutter / Riverpod / GoRouter (`lib/`) + Supabase (Auth, PostgreSQL, PostGIS, Realtime, Storage) + Leaflet / OpenStreetMap
 
 ---
@@ -63,7 +63,7 @@
 ### 1. Supabase Veritabanını Kurma
 1. Supabase projenizde **SQL Editor → + New query** ekranını açın.
 2. [supabase/TEK_SEFERDE_KURULUM.sql](supabase/TEK_SEFERDE_KURULUM.sql) dosyasının tamamını yapıştırıp **Run** butonuna basın.
-3. **Authentication → URL Configuration** altından **Site URL** alanını canlı adresinize (`https://sametoymak99.github.io/TOPLAN-OYNA/`) ayarlayın.
+3. **Authentication → URL Configuration** altından **Site URL** alanını canlı adresinize (`https://sametoymak99.github.io/TOPLA/`) ayarlayın.
 4. *(İsteğe bağlı)* Anında giriş için **Authentication → Providers → Email → Confirm email** seçeneğini kapatabilir veya **Google** OAuth sağlayıcısını aktif edebilirsiniz.
 
 ### 2. Flutter Uygulamasını Yerelde Çalıştırma
