@@ -4,10 +4,10 @@
 | Alan | Bilgi |
 | :--- | :--- |
 | **Proje Adı** | Toplan & Oyna — Sosyal ve Rekabetçi Etkinlik Organizasyon Platformu |
-| **Hazırlayan** | `[Ad Soyad — Öğrenci Numarası]` |
-| **Bölüm / Fakülte** | `[Bölüm / Fakülte Adı]` |
-| **Ders / Dönem** | `[Ders Kodu ve Adı — 2026–2027 Güz Dönemi]` |
-| **Danışman / Öğretim Üyesi** | `[Unvan Ad Soyad]` |
+| **Hazırlayan Öğrenci** | Samet Oymak |
+| **Öğrenci Numarası** | `24120205042` |
+| **Bölüm** | Bilgisayar Mühendisliği |
+| **Akademik Dönem** | 2026–2027 Güz Dönemi |
 | **Canlı Uygulama (PWA)** | https://sametoymak99.github.io/TOPLA/ |
 | **Kaynak Kod Deposu (GitHub)** | https://github.com/Sametoymak99/TOPLA |
 | **Teslim Tarihi** | 29 Aralık 2026 |
